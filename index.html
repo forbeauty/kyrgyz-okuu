@@ -1,0 +1,3347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Кыргызча Окуу — Интерактивный тренажер для чтения</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Warm Kyrgyz Heritage Palette, Zero Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-page: #faf7f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f4efe6;
+      --bg-warm-tint: #fdf8ef;
+
+      --primary: #115e59;        /* Deep Teal */
+      --primary-hover: #0d4a46;
+      --primary-soft: #e6f4f1;
+      --primary-border: #99d5cc;
+
+      --accent: #b83a2d;         /* Kyrgyz Crimson / Terracotta */
+      --accent-hover: #962b20;
+      --accent-soft: #fdf0ee;
+      --accent-border: #f2c0b9;
+
+      --gold: #b47b1e;
+      --gold-soft: #fef6e4;
+
+      --text-main: #1f2933;
+      --text-secondary: #52606d;
+      --text-muted: #7b8794;
+
+      --border: #e6ded3;
+      --border-strong: #d5c9ba;
+
+      --shadow-sm: 0 2px 6px rgba(31, 41, 51, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 41, 51, 0.08);
+      --shadow-lg: 0 16px 40px rgba(31, 41, 51, 0.16);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --transition: 0.18s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, textarea, input {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       2. TOP ORNAMENT & HEADER
+       ========================================================================== */
+    .ornament-bar {
+      width: 100%;
+      height: 10px;
+      background-color: var(--accent);
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .ornament-bar svg {
+      width: 100%;
+      height: 10px;
+      display: block;
+    }
+
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent) 0%, #8f251b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(184, 58, 45, 0.28);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin: 2px 0 0 0;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+      min-height: 38px;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(17, 94, 89, 0.12);
+    }
+
+    .nav-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .nav-btn.active .nav-badge {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       3. MAIN CONTAINER & VIEW SWITCHING
+       ========================================================================== */
+    .main-wrap {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. READING VIEW (TWO-COLUMN DESKTOP, SINGLE-COLUMN MOBILE)
+       ========================================================================== */
+    .reader-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Reader Toolbar */
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 18px;
+      background: var(--bg-warm-tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .text-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .level-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Reusable Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all var(--transition);
+      min-height: 40px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(17, 94, 89, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(184, 58, 45, 0.22);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid transparent;
+    }
+
+    .btn-soft:hover {
+      border-color: var(--primary-border);
+      background: #d7eeea;
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      padding: 7px 11px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      min-height: 34px;
+      border-radius: 8px;
+    }
+
+    /* Phrase Mode Toggle */
+    .phrase-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      min-height: 38px;
+      transition: all var(--transition);
+    }
+
+    .phrase-toggle .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .phrase-toggle.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .phrase-toggle.active .dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 58, 45, 0.2);
+    }
+
+    /* Phrase Instruction / Action Banner */
+    .phrase-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: #6b1d15;
+    }
+
+    .phrase-bar.visible {
+      display: flex;
+    }
+
+    .phrase-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Reading Area Card */
+    .reading-surface {
+      padding: 28px 30px;
+      font-size: 1.18rem;
+      line-height: 1.9;
+      color: var(--text-main);
+      position: relative;
+      user-select: text;
+    }
+
+    .reading-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .reading-paragraph {
+      margin: 0 0 18px 0;
+    }
+
+    .reading-paragraph:last-child {
+      margin-bottom: 0;
+    }
+
+    .word-token {
+      display: inline;
+      padding: 2px 3px;
+      margin: 0 -1px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+      border-bottom: 1.5px solid transparent;
+    }
+
+    .word-token:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-bottom-color: var(--primary-border);
+    }
+
+    .word-token.active-word {
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-color: transparent;
+      box-shadow: 0 2px 6px rgba(184, 58, 45, 0.25);
+    }
+
+    .word-token.phrase-start {
+      background: var(--gold-soft);
+      color: #7a4e07;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .word-token.phrase-selected {
+      background: #fae2df;
+      color: #7c1f16;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .word-token.in-vocab {
+      border-bottom: 1.5px dotted var(--primary);
+    }
+
+    .word-token.active-word.in-vocab {
+      border-bottom-color: transparent;
+    }
+
+    /* Quick Sample Switcher under Reader */
+    .quick-samples {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .quick-samples-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+
+    .sample-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      transition: all var(--transition);
+      min-height: 34px;
+    }
+
+    .sample-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sample-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       5. TRANSLATION PANEL (STICKY SIDEBAR ON DESKTOP / SLIDE-UP SHEET ON MOBILE)
+       ========================================================================== */
+    .sidebar-panel {
+      position: sticky;
+      top: 84px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-warm-tint);
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-close-btn {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .sheet-handle {
+      display: none;
+      width: 42px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 10px auto 2px;
+    }
+
+    .panel-body {
+      padding: 20px 18px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    /* Translation Result Content */
+    .tr-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .tr-source-word {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .source-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-dict {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-online {
+      background: #e8f1fd;
+      color: #1d4ed8;
+    }
+
+    .badge-cache {
+      background: var(--gold-soft);
+      color: #8a5a0a;
+    }
+
+    .badge-offline {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tr-main-translation {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border-left: 4px solid var(--primary);
+      margin-bottom: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .tr-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+
+    .meta-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+    }
+
+    .meta-pill strong {
+      color: var(--text-main);
+    }
+
+    .alts-box {
+      margin-bottom: 14px;
+    }
+
+    .section-micro-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+    }
+
+    .alt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .alt-chip {
+      font-size: 0.82rem;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+
+    .grammar-box {
+      background: var(--bg-warm-tint);
+      border: 1px solid #eadcc6;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .grammar-box-title {
+      font-weight: 700;
+      color: #85520a;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .suffix-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .suffix-list li {
+      margin-bottom: 3px;
+    }
+
+    .tr-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tr-action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tr-action-row .btn {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    /* Full Sentence Translation Expandable Box */
+    .sentence-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sentence-result {
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .sentence-orig {
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      font-style: italic;
+    }
+
+    .sentence-ru {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* Loading Spinner */
+    .loading-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 12px;
+      gap: 12px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Offline / Graceful Fallback Card */
+    .offline-notice {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: #7c231a;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    /* Mobile Backdrop for Slide-up Sheet */
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 28, 36, 0.42);
+      z-index: 60;
+      backdrop-filter: blur(2px);
+    }
+
+    .sheet-backdrop.visible {
+      display: block;
+    }
+
+    /* Desktop Floating Selection Button */
+    .floating-translate-btn {
+      display: none;
+      position: fixed;
+      z-index: 55;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease;
+    }
+
+    .floating-translate-btn:hover {
+      background: var(--primary-hover);
+      transform: scale(1.03);
+    }
+
+    .floating-translate-btn.visible {
+      display: inline-flex;
+    }
+
+    /* ==========================================================================
+       6. EDITOR VIEW
+       ========================================================================== */
+    .editor-container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .editor-card {
+      padding: 24px;
+    }
+
+    .editor-head {
+      margin-bottom: 18px;
+    }
+
+    .editor-head h2 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      color: var(--text-main);
+    }
+
+    .editor-head p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .preset-card {
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-warm-tint);
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preset-card:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .preset-card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .preset-card-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .text-input-area {
+      width: 100%;
+      min-height: 220px;
+      padding: 16px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .text-input-area:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(17, 94, 89, 0.14);
+    }
+
+    .editor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .word-counter {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .editor-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       7. VOCABULARY & FLASHCARDS VIEW
+       ========================================================================== */
+    .vocab-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .vocab-header-card {
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .vocab-header-info h2 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+    }
+
+    .vocab-header-info p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .vocab-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Inline Confirmation Banner (replaces confirm()) */
+    .confirm-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #7c231a;
+    }
+
+    .confirm-banner.visible {
+      display: flex;
+    }
+
+    /* Vocab List */
+    .vocab-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+
+    .vocab-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vocab-ky {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .vocab-ru {
+      font-size: 0.93rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .vocab-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .delete-item-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--transition);
+    }
+
+    .delete-item-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Flashcards Quiz */
+    .quiz-stage {
+      display: none;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .quiz-stage.active {
+      display: block;
+    }
+
+    .quiz-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+
+    .flashcard-scene {
+      perspective: 1000px;
+      margin-bottom: 18px;
+    }
+
+    .flashcard {
+      width: 100%;
+      min-height: 240px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+      background: var(--bg-warm-tint);
+      border-color: var(--primary-border);
+    }
+
+    .fc-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .fc-word {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .flashcard-back .fc-word {
+      color: var(--primary);
+    }
+
+    .fc-sub {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      max-width: 90%;
+    }
+
+    .fc-tap-hint {
+      position: absolute;
+      bottom: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .quiz-done-card {
+      padding: 32px 22px;
+      text-align: center;
+    }
+
+    .quiz-done-card h3 {
+      margin: 10px 0 8px;
+      font-size: 1.3rem;
+    }
+
+    .quiz-done-card p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       8. TOAST NOTIFICATIONS & FOOTER
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #1f2933;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.22s ease;
+      text-align: center;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVE MOBILE STYLES (iOS Safari & Android Chrome)
+       ========================================================================== */
+    @media (max-width: 959px) {
+      .reader-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* Turn sidebar into a smooth slide-up bottom sheet on mobile */
+      .sidebar-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        z-index: 70;
+        border-radius: 22px 22px 0 0;
+        max-height: 82dvh;
+        display: flex;
+        flex-direction: column;
+        transform: translateY(105%);
+        transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+        box-shadow: 0 -10px 36px rgba(18, 28, 36, 0.22);
+        border: none;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      .sidebar-panel.sheet-open {
+        transform: translateY(0);
+      }
+
+      .sheet-handle {
+        display: block;
+      }
+
+      .sheet-close-btn {
+        display: inline-flex;
+      }
+
+      .panel-body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 16px 18px 24px;
+      }
+
+      .reading-surface {
+        padding: 20px 18px;
+        font-size: 1.08rem;
+        line-height: 1.85;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        padding: 10px 12px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .header-nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .nav-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.82rem;
+        gap: 5px;
+      }
+
+      .presets-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-card {
+        padding: 16px;
+      }
+
+      .reader-toolbar {
+        padding: 12px 14px;
+      }
+
+      .toolbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .phrase-toggle, .toolbar-actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Traditional Kyrgyz Geometric Ornament Strip (Pure Inline SVG) -->
+  <div class="ornament-bar" aria-hidden="true">
+    <svg viewBox="0 0 1200 10" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="kyrgyzPattern" width="24" height="10" patternUnits="userSpaceOnUse">
+          <rect width="24" height="10" fill="#b83a2d" />
+          <polygon points="12,1 22,5 12,9 2,5" fill="#e6a23c" />
+          <polygon points="12,3 17,5 12,7 7,5" fill="#115e59" />
+          <circle cx="0" cy="5" r="1.5" fill="#faf7f2" />
+          <circle cx="24" cy="5" r="1.5" fill="#faf7f2" />
+        </pattern>
+      </defs>
+      <rect width="1200" height="10" fill="url(#kyrgyzPattern)" />
+    </svg>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Кыргызча Окуу</h1>
+          <p class="brand-sub">Интерактивный тренажер для чтения</p>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Основные разделы">
+        <button type="button" class="nav-btn active" data-view="read" id="navRead">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Чтение</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="editor" id="navEditor">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span>Свой текст</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="vocab" id="navVocab">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>Словарь</span>
+          <span class="nav-badge" id="vocabCountBadge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- ======================================================================
+         VIEW 1: INTERACTIVE READER
+         ====================================================================== -->
+    <section id="viewRead" class="view-section active" aria-label="Чтение текста">
+      <div class="reader-grid">
+        <!-- Left Column: Controls & Interactive Text -->
+        <div>
+          <div class="reader-toolbar">
+            <div class="toolbar-left">
+              <div class="text-title-pill">
+                <span id="currentTextTitle">Таанышуу (Знакомство)</span>
+                <span class="level-tag" id="currentTextLevel">Легкий</span>
+              </div>
+            </div>
+
+            <div class="toolbar-actions">
+              <button type="button" class="phrase-toggle" id="phraseModeBtn" aria-pressed="false" title="Удобный выбор фразы в два касания">
+                <span class="dot"></span>
+                <span id="phraseModeLabel">Режим фразы</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="goEditorBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Вставить свой текст</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Phrase Mode Action Banner -->
+          <div class="phrase-bar" id="phraseBar" role="status" aria-live="polite">
+            <div id="phraseBarText">
+              <strong>Режим фразы включен:</strong> нажмите на первое слово фразы, затем на последнее в том же абзаце.
+            </div>
+            <div class="phrase-bar-actions" id="phraseBarActions" style="display:none;">
+              <button type="button" class="btn btn-accent btn-sm" id="translatePhraseBtn">Перевести фразу</button>
+              <button type="button" class="btn btn-outline btn-sm" id="resetPhraseBtn">Сбросить</button>
+            </div>
+          </div>
+
+          <!-- Interactive Text Card -->
+          <article class="card reading-surface">
+            <div class="reading-hint">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--primary)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Нажмите на любое слово для мгновенного перевода. Для перевода фразы включите <strong>«Режим фразы»</strong> или выделите текст мышкой.</span>
+            </div>
+            <div id="readerContent"></div>
+          </article>
+
+          <!-- Quick Built-in Samples Switcher -->
+          <div class="quick-samples">
+            <span class="quick-samples-label">Готовые тексты:</span>
+            <button type="button" class="sample-chip active" data-sample="taanyshuu">1. Таанышуу</button>
+            <button type="button" class="sample-chip" data-sample="ysyk_kol">2. Ысык-Көл</button>
+            <button type="button" class="sample-chip" data-sample="akyl_sozdor">3. Акыл сөздөр</button>
+          </div>
+        </div>
+
+        <!-- Right Column (Desktop) / Bottom Sheet (Mobile): Translation Panel -->
+        <aside class="card sidebar-panel" id="translationPanel" aria-label="Панель перевода">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+              <span>Перевод и разбор</span>
+            </div>
+            <button type="button" class="sheet-close-btn" id="closeSheetBtn" aria-label="Закрыть панель перевода">&times;</button>
+          </div>
+
+          <div class="panel-body" id="translationBody">
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+              </div>
+              <h3>Нажмите на слово в тексте</h3>
+              <p>Здесь появится перевод на русский, начальная форма, разбор окончаний и перевод целого предложения.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: TEXT EDITOR
+         ====================================================================== -->
+    <section id="viewEditor" class="view-section" aria-label="Редактор текста">
+      <div class="editor-container">
+        <div class="card editor-card">
+          <div class="editor-head">
+            <h2>Редактор текста</h2>
+            <p>Вставьте любой текст, диалог или статью на кыргызском языке — или выберите один из встроенных примеров.</p>
+          </div>
+
+          <div class="presets-grid">
+            <button type="button" class="preset-card" data-preset="taanyshuu">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="preset-card-title">Таанышуу</span>
+                <span class="level-tag">Легкий</span>
+              </div>
+              <span class="preset-card-desc">Короткий диалог о знакомстве, учебе и кыргызском языке.</span>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="ysyk_kol">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="preset-card-title">Ысык-Көл</span>
+                <span class="level-tag" style="background:var(--gold-soft);color:#85520a;">Средний</span>
+              </div>
+              <span class="preset-card-desc">Рассказ о жемчужине Кыргызстана, горах и бережном отношении к природе.</span>
+            </button>
+
+            <button type="button" class="preset-card" data-preset="akyl_sozdor">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="preset-card-title">Акыл сөздөр</span>
+                <span class="level-tag" style="background:var(--gold-soft);color:#85520a;">Средний</span>
+              </div>
+              <span class="preset-card-desc">Кыргызские пословицы и мудрые мысли о знаниях, дружбе и языке.</span>
+            </button>
+          </div>
+
+          <label for="customTextInput" class="section-micro-title" style="display:block;margin-bottom:8px;">
+            Ваш текст на кыргызском языке:
+          </label>
+          <textarea
+            id="customTextInput"
+            class="text-input-area"
+            placeholder="Вставьте сюда текст на кыргызском языке (например: Салам! Бүгүн аба ырайы абдан жакшы...)"
+            spellcheck="false"
+          ></textarea>
+
+          <div class="editor-footer">
+            <span class="word-counter" id="editorStats">Слов: 0</span>
+            <div class="editor-buttons">
+              <button type="button" class="btn btn-outline" id="clearEditorBtn">Очистить</button>
+              <button type="button" class="btn btn-primary" id="startReadingBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Читать текст</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: SAVED VOCABULARY & FLASHCARDS
+         ====================================================================== -->
+    <section id="viewVocab" class="view-section" aria-label="Мой словарь">
+      <div class="vocab-container">
+        <div class="card vocab-header-card">
+          <div class="vocab-header-info">
+            <h2>Мой словарь</h2>
+            <p id="vocabSubtitle">Сохраняйте незнакомые слова во время чтения и повторяйте их по карточкам.</p>
+          </div>
+          <div class="vocab-header-actions">
+            <button type="button" class="btn btn-primary" id="toggleQuizBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0M2 9.5h20"/></svg>
+              <span id="toggleQuizLabel">Режим проверки (Карточки)</span>
+            </button>
+            <button type="button" class="btn btn-outline" id="askClearVocabBtn">Очистить всё</button>
+          </div>
+        </div>
+
+        <!-- Inline Safe Confirmation for Clearing Vocabulary -->
+        <div class="confirm-banner" id="clearVocabConfirm">
+          <span>Точно удалить все сохраненные слова из словаря?</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-accent btn-sm" id="confirmClearVocabBtn">Да, удалить</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelClearVocabBtn">Отмена</button>
+          </div>
+        </div>
+
+        <!-- Vocabulary List Mode -->
+        <div id="vocabListContainer"></div>
+
+        <!-- Flashcard Quiz Mode -->
+        <div id="quizStage" class="quiz-stage"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    Кыргызча Окуу · Работает автономно в браузере · Встроенный словарь + открытый онлайн-перевод + разбор грамматики
+  </footer>
+
+  <!-- Mobile Bottom Sheet Backdrop -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <!-- Desktop Floating Button for Highlighted Text -->
+  <button type="button" class="floating-translate-btn" id="floatingTranslateBtn">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+    <span>Перевести выделенное</span>
+  </button>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. SAFE STORAGE HELPERS (Safari Private Mode Safe)
+         ======================================================================== */
+      const memoryFallbackStorage = new Map();
+
+      function safeGetJSON(key, defaultValue) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (raw === null) return defaultValue;
+          return JSON.parse(raw);
+        } catch (err) {
+          return memoryFallbackStorage.has(key) ? memoryFallbackStorage.get(key) : defaultValue;
+        }
+      }
+
+      function safeSetJSON(key, value) {
+        memoryFallbackStorage.set(key, value);
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Silently ignore storage quota or private-mode exceptions
+        }
+      }
+
+      /* ========================================================================
+         2. BUILT-IN SAMPLE TEXTS
+         ======================================================================== */
+      const SAMPLE_TEXTS = {
+        taanyshuu: {
+          id: "taanyshuu",
+          title: "Таанышуу (Знакомство)",
+          level: "Легкий",
+          text: [
+            "— Саламатсызбы! Сиздин атыңыз ким?",
+            "— Саламатчылык! Менин атым Азамат. Сиздикичи?",
+            "— Менин атым Айпери. Таанышканыма абдан кубанычтамын!",
+            "— Мен дагы кубанычтамын. Сиз кайсы шаардан болосуз?",
+            "— Мен Бишкектен болом, университетте окуйм. Азыр кыргыз тилин тереңирээк үйрөнүп жатам.",
+            "— Азаматсыз! Кыргыз тили абдан кооз жана бай тил. Ийгилик каалайм!"
+          ].join("\n\n")
+        },
+        ysyk_kol: {
+          id: "ysyk_kol",
+          title: "Ысык-Көл",
+          level: "Средний",
+          text: [
+            "Ысык-Көл — Кыргызстандын бермети жана дүйнөдөгү эң чоң тоо көлдөрүнүн бири. Ал деңиз деңгээлинен бийик жерде жайгашкан.",
+            "Көлдүн суусу туздуу болгондуктан, кышында да тоңбойт. Жайында бул жерге көптөгөн туристтер эс алуу үчүн келишет. Ысык-Көлдүн тегерегинде бийик ак мөңгүлүү тоолор курчап турат.",
+            "Табиятты сактоо — ар бир адамдын милдети. Биз өз жерибизди сүйүп, таза кармашыбыз керек."
+          ].join("\n\n")
+        },
+        akyl_sozdor: {
+          id: "akyl_sozdor",
+          title: "Акыл сөздөр (Пословицы)",
+          level: "Средний",
+          text: [
+            "Билим — кенч, эмгек — анын ачкычы. Адам канчалык көп окуса, ошончолук акылдуу болот.",
+            "Дос кыйынчылыкта сыналат. Жакшы дос ар дайым жардам берет жана колдоо көрсөтөт.",
+            "Ата-энени сыйлоо — улуу салт. Эне тилин билген адам өз элинин тарыхын жана маданиятын терең түшүнөт."
+          ].join("\n\n")
+        }
+      };
+
+      /* ========================================================================
+         3. CURATED BUILT-IN KYRGYZ-RUSSIAN DICTIONARY
+            Covers 100% of words + key phrases in all 3 sample texts
+            PLUS ~120 everyday Kyrgyz words for instant offline/fast lookup.
+         ======================================================================== */
+      const BUILTIN_DICT = {
+        // --- Sample 1: Таанышуу ---
+        "саламатсызбы": { tr: "здравствуйте", lemma: "саламат", pos: "приветствие", note: "Вежливая вопросительная форма приветствия (буквально: «здоровы ли вы?»).", alts: ["добрый день", "приветствую"] },
+        "сиздин": { tr: "ваш, ваша, ваше", lemma: "сиз", pos: "местоимение", note: "Родительный падеж от «сиз» (Вы): сиз + дин." },
+        "атыңыз": { tr: "ваше имя", lemma: "ат", pos: "существительное", note: "Корень «ат» (имя) + вежливое притяжательное окончание «-ыңыз»." },
+        "ким": { tr: "кто", lemma: "ким", pos: "местоимение", note: "Вопросительное местоимение для одушевленных лиц (в кыргызском «атыңыз ким?» — буквально «кто ваше имя?»)." },
+        "саламатчылык": { tr: "здравствуйте (в ответ)", lemma: "саламатчылык", pos: "приветствие", note: "Традиционный вежливый ответ на «Саламатсызбы!» (буквально: «благополучие, здравие»)." },
+        "менин": { tr: "мой, моя, моё", lemma: "мен", pos: "местоимение", note: "Родительный падеж от «мен» (я): мен + ин." },
+        "атым": { tr: "моё имя", lemma: "ат", pos: "существительное", note: "Корень «ат» (имя) + притяжательное окончание 1-го лица «-ым»." },
+        "азамат": { tr: "Азамат (мужское имя); молодец", lemma: "азамат", pos: "имя / существительное", note: "Популярное кыргызское мужское имя, также означает «молодец, удалец»." },
+        "сиздикичи": { tr: "а ваше? / а у вас?", lemma: "сиздики", pos: "местоимение", note: "сиз + дики (принадлежащее вам) + вопросительная частица «-чи» («а...»)." },
+        "айпери": { tr: "Айпери (женское имя)", lemma: "Айпери", pos: "имя собственное", note: "Красивое кыргызское женское имя (ай — луна, пери — фея)." },
+        "таанышканыма": { tr: "знакомству (тому, что познакомился/-лась)", lemma: "таанышуу", pos: "глагольная форма", note: "От глагола «тааныш» (знакомиться) + «-кан» (прошедшее причастие) + «-ым» (моё) + «-а» (дательный падеж)." },
+        "абдан": { tr: "очень, весьма", lemma: "абдан", pos: "наречие", note: "Усилительное наречие степени.", alts: ["сильно", "чрезвычайно"] },
+        "кубанычтамын": { tr: "я рад / я рада", lemma: "кубаныч", pos: "сказуемое", note: "кубаныч (радость) + -та (в радости) + -мын (личное окончание «я»)." },
+        "мен": { tr: "я", lemma: "мен", pos: "местоимение", note: "Личное местоимение 1-го лица единственного числа." },
+        "дагы": { tr: "тоже, также; ещё", lemma: "дагы", pos: "частица / наречие", note: "В контексте «Мен дагы» означает «Я тоже».", alts: ["ещё", "снова"] },
+        "сиз": { tr: "Вы (вежливо)", lemma: "сиз", pos: "местоимение", note: "Вежливая форма обращения на «Вы»." },
+        "кайсы": { tr: "какой, который", lemma: "кайсы", pos: "местоимение", note: "Вопросительное местоимение выбора." },
+        "шаардан": { tr: "из города", lemma: "шаар", pos: "существительное", note: "Корень «шаар» (город) + исходный падеж «-дан» (откуда?)." },
+        "болосуз": { tr: "вы являетесь / вы родом", lemma: "болуу", pos: "глагол", note: "От глагола «бол» (быть, становиться) + личное окончание 2-го лица «-осуз»." },
+        "бишкектен": { tr: "из Бишкека", lemma: "Бишкек", pos: "топоним", note: "Бишкек + исходный падеж «-тен» (после глухого согласного «к»)." },
+        "болом": { tr: "я являюсь / я родом; буду", lemma: "болуу", pos: "глагол", note: "От глагола «бол» (быть) + окончание 1-го лица «-ом»." },
+        "университетте": { tr: "в университете", lemma: "университет", pos: "существительное", note: "университет + местный падеж «-те» (где?)." },
+        "окуйм": { tr: "я учусь / я читаю", lemma: "окуу", pos: "глагол", note: "Настояще-будущее время 1-го лица от глагола «окуу» (учиться, читать)." },
+        "азыр": { tr: "сейчас, теперь", lemma: "азыр", pos: "наречие", note: "Обозначает текущий момент времени.", alts: ["в данный момент"] },
+        "кыргыз": { tr: "кыргызский; кыргыз", lemma: "кыргыз", pos: "прилагательное / сущ.", note: "В сочетании «кыргыз тили» — кыргызский язык." },
+        "тилин": { tr: "язык (чей-то, вин. падеж)", lemma: "тил", pos: "существительное", note: "тил (язык) + -и (его/принадлежность) + -н (винительный падеж)." },
+        "тереңирээк": { tr: "глубже, более глубоко", lemma: "терең", pos: "наречие / прилаг.", note: "Корень «терең» (глубокий) + сравнительный суффикс «-ирээк»." },
+        "үйрөнүп": { tr: "изучая, осваивая", lemma: "үйрөнүү", pos: "деепричастие", note: "Вместе с «жатам» образует настоящее длительное время («сейчас изучаю»)." },
+        "жатам": { tr: "нахожусь в процессе (вспом. глагол)", lemma: "жатуу", pos: "вспомогательный глагол", note: "Показывает, что действие длится прямо сейчас (үйрөнүп жатам — изучаю сейчас)." },
+        "азаматсыз": { tr: "вы молодец!", lemma: "азамат", pos: "сказуемое", note: "азамат (молодец) + вежливое окончание 2-го лица «-сыз»." },
+        "тили": { tr: "язык (его/принадлежность)", lemma: "тил", pos: "существительное", note: "тил + притяжательное окончание 3-го лица «-и» (в связке «кыргыз тили»)." },
+        "кооз": { tr: "красивый, прекрасный", lemma: "кооз", pos: "прилагательное", note: "Часто используется для описания языка, природы, узоров.", alts: ["живописный", "изящный"] },
+        "жана": { tr: "и", lemma: "жана", pos: "союз", note: "Соединительный союз." },
+        "бай": { tr: "богатый", lemma: "бай", pos: "прилагательное", note: "Здесь в значении «богатый словами и оттенками»." },
+        "тил": { tr: "язык", lemma: "тил", pos: "существительное", note: "Основная (словарная) форма слова." },
+        "ийгилик": { tr: "успех, удача", lemma: "ийгилик", pos: "существительное", note: "Часто используется в пожелании «Ийгилик каалайм!»." },
+        "каалайм": { tr: "желаю", lemma: "каалоо", pos: "глагол", note: "От глагола «каала» (желать, хотеть) + окончание 1-го лица «-йм»." },
+
+        // --- Sample 2: Ысык-Көл ---
+        "ысык-көл": { tr: "Иссык-Куль", lemma: "Ысык-Көл", pos: "топоним", note: "Буквально «горячее (тёплое) озеро», так как оно не замерзает зимой." },
+        "кыргызстандын": { tr: "Кыргызстана", lemma: "Кыргызстан", pos: "топоним", note: "Родительный падеж (чего?): Кыргызстан + дын." },
+        "бермети": { tr: "жемчужина (его)", lemma: "бермет", pos: "существительное", note: "бермет (жемчуг, жемчужина) + притяжательное окончание 3-го лица «-и»." },
+        "дүйнөдөгү": { tr: "в мире, мировой", lemma: "дүйнө", pos: "прилагательное / сущ.", note: "дүйнө (мир) + -дө (в мире) + -гү (находящийся там)." },
+        "эң": { tr: "самый", lemma: "эң", pos: "частица", note: "Образует превосходную степень: эң чоң — самый большой." },
+        "чоң": { tr: "большой, крупный", lemma: "чоң", pos: "прилагательное", note: "Антоним — «кичине» (маленький).", alts: ["великий", "огромный"] },
+        "тоо": { tr: "гора, горный", lemma: "тоо", pos: "существительное", note: "В сочетании «тоо көлү» выступает как определение «горное»." },
+        "көлдөрүнүн": { tr: "озёр (из озёр)", lemma: "көл", pos: "существительное", note: "көл (озеро) + -дөр (мн. ч.) + -ү (принадлежность) + -нүн (род. падеж)." },
+        "бири": { tr: "один из", lemma: "бир", pos: "числительное", note: "бир (один) + -и («один из них»)." },
+        "ал": { tr: "он, она, оно", lemma: "ал", pos: "местоимение", note: "В кыргызском языке нет категории грамматического рода — «ал» подходит для всех." },
+        "деңиз": { tr: "море, морской", lemma: "деңиз", pos: "существительное", note: "В выражении «деңиз деңгээли» — уровень моря." },
+        "деңгээлинен": { tr: "над уровнем / от уровня", lemma: "деңгээл", pos: "существительное", note: "деңгээл (уровень) + -и + -нен (исходный падеж)." },
+        "бийик": { tr: "высокий, высоко", lemma: "бийик", pos: "прилагательное / наречие", note: "Описывает высоту гор, зданий или расположение." },
+        "жерде": { tr: "в месте, на месте", lemma: "жер", pos: "существительное", note: "жер (земля, место) + местный падеж «-де»." },
+        "жайгашкан": { tr: "расположен, находится", lemma: "жайгашуу", pos: "причастие / глагол", note: "От глагола «жайгашуу» (располагаться)." },
+        "көлдүн": { tr: "озера", lemma: "көл", pos: "существительное", note: "көл (озеро) + родительный падеж «-дүн»." },
+        "суусу": { tr: "вода (его)", lemma: "суу", pos: "существительное", note: "суу (вода) + притяжательное окончание 3-го лица «-су»." },
+        "туздуу": { tr: "солёный, солоноватый", lemma: "туз", pos: "прилагательное", note: "Образовано от «туз» (соль) + суффикс признака «-дуу»." },
+        "болгондуктан": { tr: "так как, потому что является", lemma: "болуу", pos: "союзное слово", note: "Выражает причину: «из-за того, что...»." },
+        "кышында": { tr: "зимой", lemma: "кыш", pos: "наречие / сущ.", note: "От «кыш» (зима) в форме времени («в свою зиму»)." },
+        "да": { tr: "даже, и, тоже", lemma: "да", pos: "частица", note: "Усилительная частица («кышында да» — даже зимой)." },
+        "тоңбойт": { tr: "не замерзает", lemma: "тоңуу", pos: "глагол", note: "тоң (мерзнуть) + -бо (отрицание) + -йт (наст.-буд. время, 3-е лицо)." },
+        "жайында": { tr: "летом", lemma: "жай", pos: "наречие / сущ.", note: "От «жай» (лето)." },
+        "бул": { tr: "этот, эта, это", lemma: "бул", pos: "местоимение", note: "Указательное местоимение для близких предметов." },
+        "жерге": { tr: "сюда, в это место", lemma: "жер", pos: "существительное", note: "жер (место) + дательный падеж направления «-ге» (куда?)." },
+        "көптөгөн": { tr: "многочисленные, множество", lemma: "көп", pos: "прилагательное", note: "Образовано от «көп» (много)." },
+        "туристтер": { tr: "туристы", lemma: "турист", pos: "существительное", note: "турист + множественное число «-тер»." },
+        "эс": { tr: "отдых (в связке «эс алуу»); память, разум", lemma: "эс", pos: "существительное", note: "Вместе с «алуу» означает «отдыхать»." },
+        "алуу": { tr: "брать; получение (в «эс алуу» — отдых)", lemma: "алуу", pos: "глагол / отглаг. сущ.", note: "Устойчивое выражение «эс алуу» переводится как «отдыхать / отдых»." },
+        "үчүн": { tr: "для, ради, чтобы", lemma: "үчүн", pos: "послелог", note: "Ставится после слова, к которому относится («эс алуу үчүн» — для отдыха)." },
+        "келишет": { tr: "приезжают, приходят", lemma: "келүү", pos: "глагол", note: "кел (приходить) + -иш (совместность/множественность) + -ет (3-е лицо)." },
+        "ысык-көлдүн": { tr: "Иссык-Куля", lemma: "Ысык-Көл", pos: "топоним", note: "Родительный падеж: Ысык-Көл + дүн." },
+        "тегерегинде": { tr: "вокруг (него), в окрестностях", lemma: "тегерек", pos: "послелог / сущ.", note: "тегерек (круг, окружность) + -и + -нде (местный падеж)." },
+        "ак": { tr: "белый", lemma: "ак", pos: "прилагательное", note: "Также может означать «чистый, светлый»." },
+        "мөңгүлүү": { tr: "с ледниками, заснеженный", lemma: "мөңгү", pos: "прилагательное", note: "От «мөңгү» (ледник) + суффикс обладания «-лүү»." },
+        "тоолор": { tr: "горы", lemma: "тоо", pos: "существительное", note: "тоо (гора) + множественное число «-лор»." },
+        "курчап": { tr: "окружая", lemma: "курчоо", pos: "деепричастие", note: "В связке «курчап турат» — постоянно окружает." },
+        "турат": { tr: "стоит (вспом. глагол постоянного состояния)", lemma: "туруу", pos: "глагол", note: "Передает длительное, устойчивое состояние." },
+        "табиятты": { tr: "природу (вин. падеж)", lemma: "табият", pos: "существительное", note: "табият (природа) + винительный падеж «-ты»." },
+        "сактоо": { tr: "беречь, сохранять, сохранение", lemma: "сактоо", pos: "глагол / сущ.", note: "Инфинитив / имя действия от «сакта» (хранить, беречь)." },
+        "ар": { tr: "каждый, всякий", lemma: "ар", pos: "местоимение", note: "Часто идет в паре: «ар бир» (каждый), «ар дайым» (всегда)." },
+        "бир": { tr: "один", lemma: "бир", pos: "числительное", note: "В связке «ар бир» — каждый." },
+        "адамдын": { tr: "человека", lemma: "адам", pos: "существительное", note: "адам (человек) + родительный падеж «-дын»." },
+        "милдети": { tr: "долг, обязанность (его)", lemma: "милдет", pos: "существительное", note: "милдет (обязанность) + притяжательное окончание «-и»." },
+        "биз": { tr: "мы", lemma: "биз", pos: "местоимение", note: "Личное местоимение 1-го лица множественного числа." },
+        "өз": { tr: "свой, собственный", lemma: "өз", pos: "местоимение", note: "Возвратное местоимение." },
+        "жерибизди": { tr: "нашу землю / наш край", lemma: "жер", pos: "существительное", note: "жер (земля) + -ибиз (наша) + -ди (винительный падеж)." },
+        "сүйүп": { tr: "любя", lemma: "сүйүү", pos: "деепричастие", note: "От глагола «сүй» (любить)." },
+        "таза": { tr: "чистый, чисто", lemma: "таза", pos: "прилагательное / наречие", note: "Означает физическую или духовную чистоту." },
+        "кармашыбыз": { tr: "мы должны держать / содержать", lemma: "кармоо", pos: "глагол", note: "карма (держать) + -ш (имя действия) + -ыбыз (наш) — перед «керек» значит «нам нужно держать»." },
+        "керек": { tr: "нужно, необходимо", lemma: "керек", pos: "модальное слово", note: "Выражает необходимость действия." },
+
+        // --- Sample 3: Акыл сөздөр ---
+        "билим": { tr: "знание, образование", lemma: "билим", pos: "существительное", note: "От глагола «бил» (знать)." },
+        "кенч": { tr: "клад, сокровище", lemma: "кенч", pos: "существительное", note: "Также употребляется в значении «полезные ископаемые»." },
+        "эмгек": { tr: "труд, работа", lemma: "эмгек", pos: "существительное", note: "Упорный труд, созидательная деятельность." },
+        "анын": { tr: "его, её", lemma: "ал", pos: "местоимение", note: "Родительный падеж от «ал» (он/она/оно)." },
+        "ачкычы": { tr: "ключ (его)", lemma: "ачкыч", pos: "существительное", note: "ачкыч (ключ, от «ач» — открывать) + притяжательное окончание «-ы»." },
+        "адам": { tr: "человек", lemma: "адам", pos: "существительное", note: "Основная форма." },
+        "канчалык": { tr: "насколько, сколько бы ни", lemma: "канчалык", pos: "наречие", note: "Работает в паре с «ошончолук» (насколько ... настолько ...)." },
+        "көп": { tr: "много", lemma: "көп", pos: "наречие / числ.", note: "Антоним — «аз» (мало)." },
+        "окуса": { tr: "если будет читать / учиться", lemma: "окуу", pos: "глагол", note: "Условное наклонение: оку + са." },
+        "ошончолук": { tr: "настолько, тем", lemma: "ошончолук", pos: "наречие", note: "Вторая часть конструкции «канчалык ... ошончолук» (чем больше..., тем...)." },
+        "акылдуу": { tr: "умный, мудрый", lemma: "акыл", pos: "прилагательное", note: "акыл (ум, разум) + суффикс «-дуу»." },
+        "болот": { tr: "становится, будет", lemma: "болуу", pos: "глагол", note: "3-е лицо настояще-будущего времени от «болуу»." },
+        "дос": { tr: "друг", lemma: "дос", pos: "существительное", note: "Основная форма." },
+        "кыйынчылыкта": { tr: "в трудности, в беде", lemma: "кыйынчылык", pos: "существительное", note: "кыйынчылык (трудность) + местный падеж «-та»." },
+        "сыналат": { tr: "испытывается, проверяется", lemma: "сыналуу", pos: "глагол", note: "Страдательный залог от «сына» (испытывать, проверять)." },
+        "жакшы": { tr: "хороший, хорошо", lemma: "жакшы", pos: "прилагательное / наречие", note: "Одно из самых частых оценочных слов." },
+        "дайым": { tr: "всегда, постоянно", lemma: "дайым", pos: "наречие", note: "Обычно используется в паре «ар дайым» (всегда)." },
+        "жардам": { tr: "помощь", lemma: "жардам", pos: "существительное", note: "С глаголом «берүү» — помогать (буквально «давать помощь»)." },
+        "берет": { tr: "даёт (в связке: помогает)", lemma: "берүү", pos: "глагол", note: "3-е лицо от «бер» (давать)." },
+        "колдоо": { tr: "поддержка", lemma: "колдоо", pos: "существительное / глагол", note: "От «кол» (рука) — буквально «поддерживать рукой»." },
+        "көрсөтөт": { tr: "оказывает, показывает", lemma: "көрсөтүү", pos: "глагол", note: "«колдоо көрсөтөт» — оказывает поддержку." },
+        "ата-энени": { tr: "родителей (вин. падеж)", lemma: "ата-эне", pos: "существительное", note: "Парное слово «ата» (отец) + «эне» (мать) + винительный падеж «-ни»." },
+        "сыйлоо": { tr: "уважать, почитать, уважение", lemma: "сыйлоо", pos: "глагол / сущ.", note: "От «сый» (почет, уважение)." },
+        "улуу": { tr: "великий, старший, благородный", lemma: "улуу", pos: "прилагательное", note: "Антоним по возрасту — «кичүү» (младший)." },
+        "салт": { tr: "традиция, обычай", lemma: "салт", pos: "существительное", note: "Часто встречается в выражении «каада-салт» (обычаи и традиции)." },
+        "эне": { tr: "мать; родной (в «эне тил»)", lemma: "эне", pos: "существительное", note: "«Эне тил» — родной (материнский) язык." },
+        "билген": { tr: "знающий, который знает", lemma: "билүү", pos: "причастие", note: "От глагола «бил» (знать) + суффикс причастия «-ген»." },
+        "элинин": { tr: "своего народа", lemma: "эл", pos: "существительное", note: "эл (народ) + -и (свой/его) + -нин (родительный падеж)." },
+        "тарыхын": { tr: "историю (его)", lemma: "тарых", pos: "существительное", note: "тарых (история) + -ы + -н (винительный падеж)." },
+        "маданиятын": { tr: "культуру (его)", lemma: "маданият", pos: "существительное", note: "маданият (культура) + -ы + -н (винительный падеж)." },
+        "терең": { tr: "глубоко, глубокий", lemma: "терең", pos: "наречие / прилаг.", note: "Основная форма." },
+        "түшүнөт": { tr: "понимает", lemma: "түшүнүү", pos: "глагол", note: "3-е лицо от глагола «түшүн» (понимать)." },
+
+        // --- Key Multi-Word Phrases ---
+        "эс алуу": { tr: "отдыхать; отдых", lemma: "эс алуу", pos: "устойчивая фраза", note: "Сложный глагол: эс + алуу." },
+        "жардам берет": { tr: "помогает, оказывает помощь", lemma: "жардам берүү", pos: "фраза", note: "Дословно: «даёт помощь»." },
+        "колдоо көрсөтөт": { tr: "оказывает поддержку", lemma: "колдоо көрсөтүү", pos: "фраза", note: "Устойчивое сочетание." },
+        "ийгилик каалайм": { tr: "желаю удачи / успехов", lemma: "ийгилик каалоо", pos: "пожелание", note: "Стандартная вежливая формула прощания или поддержки." },
+        "ар дайым": { tr: "всегда, постоянно", lemma: "ар дайым", pos: "наречное выражение", note: "Устойчивое сочетание." },
+        "ар бир": { tr: "каждый, всякий", lemma: "ар бир", pos: "местоимение", note: "Устойчивое сочетание." },
+        "кыргыз тили": { tr: "кыргызский язык", lemma: "кыргыз тили", pos: "словосочетание", note: "Изафетная конструкция: второе слово получает окончание «-и»." },
+        "кыргыз тилин": { tr: "кыргызский язык (вин. п.)", lemma: "кыргыз тили", pos: "словосочетание", note: "В форме прямого дополнения (изучать что?)." },
+        "эне тилин": { tr: "родной язык (вин. п.)", lemma: "эне тил", pos: "словосочетание", note: "Буквально «материнский язык»." },
+        "үйрөнүп жатам": { tr: "сейчас изучаю", lemma: "үйрөнүү", pos: "глагольная конструкция", note: "Настоящее длительное время (происходит в данный период)." },
+        "мен дагы": { tr: "я тоже", lemma: "мен дагы", pos: "фраза", note: "Устойчивый ответ согласия." },
+        "менин атым": { tr: "меня зовут (моё имя)", lemma: "менин атым", pos: "фраза", note: "Стандартная формула представления." },
+        "сиздин атыңыз ким": { tr: "как вас зовут?", lemma: "сиздин атыңыз ким", pos: "вопрос", note: "Вежливый вопрос об имени." },
+        "акыл сөздөр": { tr: "мудрые слова, пословицы", lemma: "акыл сөз", pos: "словосочетание", note: "акыл (мудрость) + сөздөр (слова)." },
+        "деңиз деңгээлинен": { tr: "над уровнем моря", lemma: "деңиз деңгээли", pos: "фраза", note: "Географическое выражение." },
+        "курчап турат": { tr: "окружает, опоясывает", lemma: "курчоо", pos: "глагольная конструкция", note: "Выражает постоянное состояние." },
+
+        // --- ~110 Common Everyday Kyrgyz Words (for newly pasted texts & stem lookup) ---
+        "салам": { tr: "привет", lemma: "салам", pos: "приветствие", note: "Неформальное приветствие." },
+        "рахмат": { tr: "спасибо", lemma: "рахмат", pos: "благодарность", note: "Также «чоң рахмат» — большое спасибо." },
+        "кечиресиз": { tr: "извините, простите", lemma: "кечирүү", pos: "вежливая форма", note: "Вежливое обращение на «Вы»." },
+        "кечир": { tr: "извини", lemma: "кечирүү", pos: "глагол", note: "Обращение на «ты»." },
+        "ооба": { tr: "да", lemma: "ооба", pos: "частица", note: "Утвердительный ответ." },
+        "жок": { tr: "нет; отсутствует", lemma: "жок", pos: "частица / предикатив", note: "Отрицание наличия или ответ «нет»." },
+        "бар": { tr: "есть, имеется; иди", lemma: "бар", pos: "предикатив / глагол", note: "Как предикатив — «есть»; как глагол «баруу» — идти." },
+        "сен": { tr: "ты", lemma: "сен", pos: "местоимение", note: "Неформальное обращение." },
+        "силер": { tr: "вы (множ. ч.)", lemma: "силер", pos: "местоимение", note: "Обращение к группе людей." },
+        "алар": { tr: "они", lemma: "алар", pos: "местоимение", note: "3-е лицо множественного числа." },
+        "эмне": { tr: "что", lemma: "эмне", pos: "местоимение", note: "Вопросительное местоимение для неодушевленных предметов." },
+        "кайда": { tr: "где, куда", lemma: "кайда", pos: "наречие", note: "Вопрос о месте или направлении." },
+        "качан": { tr: "когда", lemma: "качан", pos: "наречие", note: "Вопрос о времени." },
+        "кантип": { tr: "как, каким образом", lemma: "кантип", pos: "наречие", note: "Вопрос о способе действия." },
+        "канча": { tr: "сколько", lemma: "канча", pos: "местоимение", note: "Вопрос о количестве или цене." },
+        "эмнеге": { tr: "почему, зачем", lemma: "эмнеге", pos: "наречие", note: "Также «эмне үчүн»." },
+        "эки": { tr: "два", lemma: "эки", pos: "числительное", note: "Количественное числительное." },
+        "үч": { tr: "три", lemma: "үч", pos: "числительное", note: "Количественное числительное." },
+        "төрт": { tr: "четыре", lemma: "төрт", pos: "числительное", note: "Количественное числительное." },
+        "беш": { tr: "пять", lemma: "беш", pos: "числительное", note: "Количественное числительное." },
+        "алты": { tr: "шесть", lemma: "алты", pos: "числительное", note: "Количественное числительное." },
+        "жети": { tr: "семь", lemma: "жети", pos: "числительное", note: "Количественное числительное." },
+        "сегиз": { tr: "восемь", lemma: "сегиз", pos: "числительное", note: "Количественное числительное." },
+        "тогуз": { tr: "девять", lemma: "тогуз", pos: "числительное", note: "Количественное числительное." },
+        "он": { tr: "десять", lemma: "он", pos: "числительное", note: "Количественное числительное." },
+        "жүз": { tr: "сто; лицо", lemma: "жүз", pos: "числительное / сущ.", note: "Зависит от контекста." },
+        "миң": { tr: "тысяча", lemma: "миң", pos: "числительное", note: "Количественное числительное." },
+        "бүгүн": { tr: "сегодня", lemma: "бүгүн", pos: "наречие", note: "Буквально стяжение от «бул күн» (этот день)." },
+        "эртең": { tr: "завтра", lemma: "эртең", pos: "наречие", note: "Время действия." },
+        "кечээ": { tr: "вчера", lemma: "кечээ", pos: "наречие", note: "Время действия." },
+        "күн": { tr: "день; солнце", lemma: "күн", pos: "существительное", note: "Многозначное слово: «күн ысык» — солнце жаркое / день жаркий." },
+        "түн": { tr: "ночь", lemma: "түн", pos: "существительное", note: "«Бейпил түн» — спокойной ночи." },
+        "таң": { tr: "утро, рассвет", lemma: "таң", pos: "существительное", note: "«Кутман таң» — доброе утро." },
+        "кеч": { tr: "вечер; поздно", lemma: "кеч", pos: "существительное / наречие", note: "«Кутман кеч» — добрый вечер." },
+        "жыл": { tr: "год", lemma: "жыл", pos: "существительное", note: "«Жаңы жыл» — Новый год." },
+        "ай": { tr: "месяц; луна", lemma: "ай", pos: "существительное", note: "Календарный месяц или небесное тело." },
+        "убакыт": { tr: "время", lemma: "убакыт", pos: "существительное", note: "Свободное время, период." },
+        "саат": { tr: "час; часы", lemma: "саат", pos: "существительное", note: "«Саат канча?» — Который час?" },
+        "ата": { tr: "отец, папа", lemma: "ата", pos: "существительное", note: "Также уважительное обращение к старшему мужчине." },
+        "апа": { tr: "мама; старшая сестра (в ряде регионов)", lemma: "апа", pos: "существительное", note: "Близкое обращение к матери." },
+        "бала": { tr: "ребёнок, мальчик, сын", lemma: "бала", pos: "существительное", note: "Множ. число — «балдар» (дети)." },
+        "кыз": { tr: "девочка, девушка, дочь", lemma: "кыз", pos: "существительное", note: "Множ. число — «кыздар»." },
+        "үй-бүлө": { tr: "семья", lemma: "үй-бүлө", pos: "существительное", note: "Парное слово." },
+        "үй": { tr: "дом, жилище", lemma: "үй", pos: "существительное", note: "«Боз үй» — юрта." },
+        "шаар": { tr: "город", lemma: "шаар", pos: "существительное", note: "Основная форма." },
+        "айыл": { tr: "село, деревня, аил", lemma: "айыл", pos: "существительное", note: "Сельский населенный пункт." },
+        "көчө": { tr: "улица", lemma: "көчө", pos: "существительное", note: "Основная форма." },
+        "жол": { tr: "дорога, путь", lemma: "жол", pos: "существительное", note: "«Ак жол!» — Счастливого пути!" },
+        "мектеп": { tr: "школа", lemma: "мектеп", pos: "существительное", note: "Основная форма." },
+        "мугалим": { tr: "учитель, преподаватель", lemma: "мугалим", pos: "существительное", note: "Основная форма." },
+        "окуучу": { tr: "ученик, школьник", lemma: "окуучу", pos: "существительное", note: "От глагола «окуу» + суффикс деятеля «-чу»." },
+        "студент": { tr: "студент", lemma: "студент", pos: "существительное", note: "Интернациональное слово." },
+        "китеп": { tr: "книга", lemma: "китеп", pos: "существительное", note: "Основная форма." },
+        "дептер": { tr: "тетрадь", lemma: "дептер", pos: "существительное", note: "Основная форма." },
+        "калем": { tr: "ручка, перо", lemma: "калем", pos: "существительное", note: "Основная форма." },
+        "сөз": { tr: "слово, речь", lemma: "сөз", pos: "существительное", note: "Множ. число — «сөздөр»." },
+        "сабак": { tr: "урок, занятие", lemma: "сабак", pos: "существительное", note: "Основная форма." },
+        "иш": { tr: "работа, дело", lemma: "иш", pos: "существительное", note: "«Иштер кандай?» — Как дела?" },
+        "жумуш": { tr: "работа, служба", lemma: "жумуш", pos: "существительное", note: "Синоним слова «иш»." },
+        "нан": { tr: "хлеб, лепёшка", lemma: "нан", pos: "существительное", note: "Традиционно важный продукт." },
+        "суу": { tr: "вода", lemma: "суу", pos: "существительное", note: "Основная форма." },
+        "чай": { tr: "чай", lemma: "чай", pos: "существительное", note: "Основная форма." },
+        "тамак": { tr: "еда, пища, блюдо", lemma: "тамак", pos: "существительное", note: "«Тамагыңыз таттуу болсун!» — Приятного аппетита!" },
+        "эт": { tr: "мясо", lemma: "эт", pos: "существительное", note: "Основная форма." },
+        "сүт": { tr: "молоко", lemma: "сүт", pos: "существительное", note: "Основная форма." },
+        "алма": { tr: "яблоко", lemma: "алма", pos: "существительное", note: "Основная форма." },
+        "базар": { tr: "рынок, базар", lemma: "базар", pos: "существительное", note: "Основная форма." },
+        "дүкөн": { tr: "магазин", lemma: "дүкөн", pos: "существительное", note: "Основная форма." },
+        "акча": { tr: "деньги", lemma: "акча", pos: "существительное", note: "Основная форма." },
+        "баа": { tr: "цена; оценка", lemma: "баа", pos: "существительное", note: "Зависит от контекста." },
+        "көл": { tr: "озеро", lemma: "көл", pos: "существительное", note: "Основная форма." },
+        "жер": { tr: "земля, место, край", lemma: "жер", pos: "существительное", note: "Основная форма." },
+        "аба": { tr: "воздух", lemma: "аба", pos: "существительное", note: "«Аба ырайы» — погода." },
+        "жамгыр": { tr: "дождь", lemma: "жамгыр", pos: "существительное", note: "Основная форма." },
+        "кар": { tr: "снег", lemma: "кар", pos: "существительное", note: "Основная форма." },
+        "шамал": { tr: "ветер", lemma: "шамал", pos: "существительное", note: "Основная форма." },
+        "жаз": { tr: "весна; пиши", lemma: "жаз", pos: "существительное / глагол", note: "Как сущ. — весна; как глагол «жазуу» — писать." },
+        "жай": { tr: "лето; медленный; место", lemma: "жай", pos: "существительное / наречие", note: "Зависит от контекста." },
+        "күз": { tr: "осень", lemma: "күз", pos: "существительное", note: "Время года." },
+        "кыш": { tr: "зима", lemma: "кыш", pos: "существительное", note: "Время года." },
+        "жаман": { tr: "плохой, плохо", lemma: "жаман", pos: "прилагательное", note: "Антоним — «жакшы»." },
+        "кичине": { tr: "маленький, небольшой", lemma: "кичине", pos: "прилагательное", note: "Также «кичинекей»." },
+        "жаңы": { tr: "новый", lemma: "жаңы", pos: "прилагательное", note: "Антоним — «эски» (старый)." },
+        "эски": { tr: "старый (о вещах)", lemma: "эски", pos: "прилагательное", note: "Для возраста людей обычно говорят «кары» или «улуу»." },
+        "ысык": { tr: "горячий, жаркий", lemma: "ысык", pos: "прилагательное", note: "Антоним — «муздак» / «суук»." },
+        "суук": { tr: "холодный, холод", lemma: "суук", pos: "прилагательное / сущ.", note: "О погоде и температуре." },
+        "жылуу": { tr: "тёплый", lemma: "жылуу", pos: "прилагательное", note: "Основная форма." },
+        "таттуу": { tr: "сладкий, вкусный", lemma: "таттуу", pos: "прилагательное", note: "Основная форма." },
+        "кыйын": { tr: "трудный, сложный; крутой", lemma: "кыйын", pos: "прилагательное", note: "В разговорной речи также «сильный, умелый»." },
+        "оңой": { tr: "лёгкий, простой", lemma: "оңой", pos: "прилагательное", note: "Антоним — «кыйын»." },
+        "тез": { tr: "быстро, быстрый", lemma: "тез", pos: "наречие / прилаг.", note: "Основная форма." },
+        "кара": { tr: "чёрный; смотри", lemma: "кара", pos: "прилагательное / глагол", note: "Цвет или повелительное от «кароо» (смотреть)." },
+        "кызыл": { tr: "красный", lemma: "кызыл", pos: "прилагательное", note: "Основная форма." },
+        "көк": { tr: "синий, голубой; небо; зелень", lemma: "көк", pos: "прилагательное / сущ.", note: "В кыргызском может означать и синий, и цвет свежей травы." },
+        "жашыл": { tr: "зелёный", lemma: "жашыл", pos: "прилагательное", note: "Основная форма." },
+        "сары": { tr: "жёлтый", lemma: "сары", pos: "прилагательное", note: "Основная форма." },
+        "баруу": { tr: "идти, ехать", lemma: "баруу", pos: "глагол", note: "Корень «бар»." },
+        "келүү": { tr: "приходить, приезжать", lemma: "келүү", pos: "глагол", note: "Корень «кел»." },
+        "көрүү": { tr: "видеть, смотреть", lemma: "көрүү", pos: "глагол", note: "Корень «көр»." },
+        "билүү": { tr: "знать, уметь", lemma: "билүү", pos: "глагол", note: "Корень «бил»." },
+        "айтуу": { tr: "сказать, говорить", lemma: "айтуу", pos: "глагол", note: "Корень «айт»." },
+        "сүйлөө": { tr: "разговаривать, говорить", lemma: "сүйлөө", pos: "глагол", note: "Корень «сүйлө»." },
+        "угуу": { tr: "слушать, слышать", lemma: "угуу", pos: "глагол", note: "Корень «ук»." },
+        "жазуу": { tr: "писать; запись", lemma: "жазуу", pos: "глагол", note: "Корень «жаз»." },
+        "окуу": { tr: "читать, учиться; учёба", lemma: "окуу", pos: "глагол / сущ.", note: "Корень «оку»." },
+        "иштөө": { tr: "работать", lemma: "иштөө", pos: "глагол", note: "Корень «иште»." },
+        "жашоо": { tr: "жить; жизнь", lemma: "жашоо", pos: "глагол / сущ.", note: "Корень «жаша»." },
+        "берүү": { tr: "давать", lemma: "берүү", pos: "глагол", note: "Корень «бер»." },
+        "кылуу": { tr: "делать", lemma: "кылуу", pos: "глагол", note: "Частый вспомогательный глагол." },
+        "табуу": { tr: "находить", lemma: "табуу", pos: "глагол", note: "Корень «тап»." },
+        "ойлоо": { tr: "думать", lemma: "ойлоо", pos: "глагол", note: "От «ой» (мысль)." },
+        "сүйүү": { tr: "любить; любовь", lemma: "сүйүү", pos: "глагол / сущ.", note: "Корень «сүй»." },
+        "бирок": { tr: "но, однако", lemma: "бирок", pos: "союз", note: "Противительный союз." },
+        "анткени": { tr: "потому что, так как", lemma: "анткени", pos: "союз", note: "Вводит объяснение причины." },
+        "эгер": { tr: "если", lemma: "эгер", pos: "союз", note: "Вводит условие." },
+        "менен": { tr: "с, вместе с; посредством", lemma: "менен", pos: "послелог / союз", note: "«Досум менен» — с моим другом." },
+        "жөнүндө": { tr: "о, об, про", lemma: "жөнүндө", pos: "послелог", note: "Ставится после слова: «китеп жөнүндө» — о книге." },
+        "кийин": { tr: "после, потом", lemma: "кийин", pos: "наречие / послелог", note: "Антоним — «мурун» / «чейин»." },
+        "чейин": { tr: "до (по времени или месту)", lemma: "чейин", pos: "послелог", note: "«Кечке чейин» — до вечера." },
+        "эл": { tr: "народ, люди", lemma: "эл", pos: "существительное", note: "Основная форма." },
+        "тарых": { tr: "история", lemma: "тарых", pos: "существительное", note: "Основная форма." },
+        "маданият": { tr: "культура", lemma: "маданият", pos: "существительное", note: "Основная форма." },
+        "табият": { tr: "природа", lemma: "табият", pos: "существительное", note: "Основная форма." },
+        "акыл": { tr: "ум, разум, мудрость", lemma: "акыл", pos: "существительное", note: "Основная форма." },
+        "кыргызстан": { tr: "Кыргызстан", lemma: "Кыргызстан", pos: "топоним", note: "Название страны." },
+        "бишкек": { tr: "Бишкек", lemma: "Бишкек", pos: "топоним", note: "Столица Кыргызстана." }
+      };
+
+      /* ========================================================================
+         4. KYRGYZ MORPHOLOGICAL / SUFFIX ANALYZER (Offline JS Helper)
+            Agglutinative peeling: Case -> Possessive -> Plural / Negation
+         ======================================================================== */
+      function normalizeKey(str) {
+        return (str || "")
+          .toLowerCase()
+          .replace(/^[\s.,!?;:«»"“”„()[\]{}—–\-]+|[\s.,!?;:«»"“”„()[\]{}—–\-]+$/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function analyzeKyrgyzWord(rawWord) {
+        const clean = normalizeKey(rawWord);
+        if (!clean || clean.includes(" ") || clean.length < 4) {
+          return { stem: clean, suffixes: [], dictStemMatch: null };
+        }
+
+        let current = clean;
+        const found = [];
+
+        // Layer 1: Case endings (Падежи)
+        const caseRules = [
+          { endings: ["дан", "ден", "тан", "тен", "дон", "дөн", "нан", "нен", "нон", "нөн"], label: "Исходный падеж (откуда? из чего?)" },
+          { endings: ["дын", "дин", "тын", "тин", "нын", "нин", "дун", "дүн", "тун", "түн", "нун", "нүн"], label: "Родительный падеж (кого? чего?)" },
+          { endings: ["да", "де", "та", "те", "до", "дө", "нда", "нде", "ндо", "ндө"], label: "Местный падеж (где? в чём?)" },
+          { endings: ["га", "ге", "ка", "ке", "го", "гө"], label: "Дательный падеж (кому? куда?)" },
+          { endings: ["ды", "ди", "ты", "ти", "ны", "ни", "ду", "дү", "ту", "тү", "ну", "нү"], label: "Винительный падеж (кого? что?)" }
+        ];
+
+        for (const rule of caseRules) {
+          const matched = rule.endings.find(suf => current.endsWith(suf) && current.length - suf.length >= 3);
+          if (matched) {
+            found.unshift({ suffix: "-" + matched, meaning: rule.label });
+            current = current.slice(0, -matched.length);
+            break;
+          }
+        }
+
+        // Layer 2: Possessive endings (Притяжательность)
+        const possRules = [
+          { endings: ["ыңыз", "иңиз", "уңуз", "үңүз"], label: "Притяжательность (Ваш — вежливо)" },
+          { endings: ["ыбыз", "ибиз", "убуз", "үбүз"], label: "Притяжательность (наш)" },
+          { endings: ["ым", "им", "ум", "үм"], label: "Притяжательность (мой / моя)" },
+          { endings: ["ың", "иң", "уң", "үң"], label: "Притяжательность (твой / твоя)" },
+          { endings: ["сы", "си", "су", "сү"], label: "Притяжательность 3-го лица (его / её)" }
+        ];
+
+        for (const rule of possRules) {
+          const matched = rule.endings.find(suf => current.endsWith(suf) && current.length - suf.length >= 2);
+          if (matched) {
+            found.unshift({ suffix: "-" + matched, meaning: rule.label });
+            current = current.slice(0, -matched.length);
+            break;
+          }
+        }
+
+        // Layer 3: Plural endings (Множественное число)
+        const pluralEndings = ["лар", "лер", "дар", "дер", "тар", "тер", "лор", "лөр", "дор", "дөр", "тор", "төр"];
+        const matchedPlural = pluralEndings.find(suf => current.endsWith(suf) && current.length - suf.length >= 2);
+        if (matchedPlural) {
+          found.unshift({ suffix: "-" + matchedPlural, meaning: "Множественное число" });
+          current = current.slice(0, -matchedPlural.length);
+        }
+
+        // Layer 4: Verb Negation marker (-ба/-бе/-па/-пе/-бо/-бө before tense/ending)
+        const negMatch = current.match(/^(.{2,})(ба|бе|па|пе|бо|бө)(йт|йм|йсың|йсыз|йбыз|ды|ди|ган|ген)?$/);
+        if (negMatch && negMatch[1].length >= 2) {
+          found.push({ suffix: "-" + negMatch[2], meaning: "Отрицательная форма глагола («не ...»)" });
+          if (negMatch[1].length >= 2) {
+            current = negMatch[1];
+          }
+        }
+
+        // Check if stripped stem matches built-in dictionary (including final consonant voicing reversal г->к, б->п)
+        let dictStemMatch = BUILTIN_DICT[current] || null;
+        if (!dictStemMatch && current.endsWith("г")) {
+          const altStem = current.slice(0, -1) + "к";
+          if (BUILTIN_DICT[altStem]) {
+            current = altStem;
+            dictStemMatch = BUILTIN_DICT[altStem];
+          }
+        }
+        if (!dictStemMatch && current.endsWith("б")) {
+          const altStem = current.slice(0, -1) + "п";
+          if (BUILTIN_DICT[altStem]) {
+            current = altStem;
+            dictStemMatch = BUILTIN_DICT[altStem];
+          }
+        }
+
+        return {
+          stem: current,
+          suffixes: found,
+          dictStemMatch: dictStemMatch
+        };
+      }
+
+      /* ========================================================================
+         5. 3-TIER TRANSLATION ENGINE (Zero API Keys, 100% GitHub Pages Ready)
+            Tier 1: Built-in Dictionary + Persistent Cache
+            Tier 2: Google Translate Public CORS Endpoint (6s timeout)
+            Tier 3: MyMemory Public CORS Endpoint (6s timeout)
+            Tier 4: Offline Stem Analysis + Clean External Fallback
+         ======================================================================== */
+      const CACHE_STORAGE_KEY = "kyrgyz_okuu_tr_cache_v1";
+      const translationCache = safeGetJSON(CACHE_STORAGE_KEY, {});
+
+      function saveToTranslationCache(key, entry) {
+        translationCache[key] = entry;
+        // Keep cache size reasonable (max 300 entries)
+        const keys = Object.keys(translationCache);
+        if (keys.length > 300) {
+          delete translationCache[keys[0]];
+        }
+        safeSetJSON(CACHE_STORAGE_KEY, translationCache);
+      }
+
+      async function fetchWithTimeout(url, timeoutMs) {
+        let controller = null;
+        let timer = null;
+        const options = { method: "GET" };
+
+        if (typeof AbortController !== "undefined") {
+          controller = new AbortController();
+          options.signal = controller.signal;
+          timer = setTimeout(function () {
+            controller.abort();
+          }, timeoutMs);
+        }
+
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+          return await response.json();
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      async function fetchGoogleTranslate(text) {
+        const url =
+          "https://translate.googleapis.com/translate_a/single?client=gtx&sl=ky&tl=ru&dt=t&dt=bd&q=" +
+          encodeURIComponent(text);
+        const data = await fetchWithTimeout(url, 6000);
+
+        if (!Array.isArray(data) || !Array.isArray(data[0])) {
+          throw new Error("Invalid Google Translate payload");
+        }
+
+        const translated = data[0]
+          .map(function (chunk) { return Array.isArray(chunk) && chunk[0] ? chunk[0] : ""; })
+          .join("")
+          .trim();
+
+        if (!translated) {
+          throw new Error("Empty Google Translate result");
+        }
+
+        // Extract optional alternative meanings & part of speech from data[1]
+        const alts = [];
+        let pos = "";
+        if (Array.isArray(data[1])) {
+          data[1].forEach(function (group) {
+            if (!Array.isArray(group)) return;
+            if (!pos && typeof group[0] === "string") {
+              pos = translatePosLabel(group[0]);
+            }
+            if (Array.isArray(group[1])) {
+              group[1].forEach(function (term) {
+                if (
+                  typeof term === "string" &&
+                  term.toLowerCase() !== translated.toLowerCase() &&
+                  alts.indexOf(term) === -1 &&
+                  alts.length < 6
+                ) {
+                  alts.push(term);
+                }
+              });
+            }
+          });
+        }
+
+        return {
+          translation: translated,
+          alts: alts,
+          pos: pos,
+          source: "online",
+          sourceLabel: "Онлайн-перевод"
+        };
+      }
+
+      function translatePosLabel(rawPos) {
+        const map = {
+          noun: "существительное",
+          verb: "глагол",
+          adjective: "прилагательное",
+          adverb: "наречие",
+          pronoun: "местоимение",
+          conjunction: "союз",
+          preposition: "предлог / послелог",
+          interjection: "междометие",
+          particle: "частица",
+          numeral: "числительное"
+        };
+        return map[(rawPos || "").toLowerCase()] || rawPos || "";
+      }
+
+      async function fetchMyMemoryTranslate(text) {
+        const url =
+          "https://api.mymemory.translated.net/get?q=" +
+          encodeURIComponent(text) +
+          "&langpair=ky|ru";
+        const data = await fetchWithTimeout(url, 6000);
+
+        if (
+          !data ||
+          !data.responseData ||
+          !data.responseData.translatedText ||
+          /MYMEMORY WARNING/i.test(data.responseData.translatedText)
+        ) {
+          throw new Error("Invalid MyMemory payload");
+        }
+
+        const translated = String(data.responseData.translatedText).trim();
+        if (!translated) {
+          throw new Error("Empty MyMemory result");
+        }
+
+        return {
+          translation: translated,
+          alts: [],
+          pos: "",
+          source: "online",
+          sourceLabel: "Онлайн-перевод"
+        };
+      }
+
+      async function translateText(rawText, options) {
+        const opts = options || {};
+        const cleanQuery = (rawText || "").replace(/\s+/g, " ").trim();
+        const key = normalizeKey(cleanQuery);
+        const isSingleWord = !key.includes(" ");
+        const grammar = isSingleWord ? analyzeKyrgyzWord(cleanQuery) : { stem: key, suffixes: [], dictStemMatch: null };
+
+        // TIER 1A: Exact match in built-in curated dictionary
+        if (!opts.skipDict && BUILTIN_DICT[key]) {
+          const d = BUILTIN_DICT[key];
+          return {
+            ok: true,
+            original: cleanQuery,
+            translation: d.tr,
+            lemma: d.lemma || "",
+            pos: d.pos || "",
+            note: d.note || "",
+            alts: d.alts || [],
+            grammar: grammar,
+            source: "dict",
+            sourceLabel: "Словарь"
+          };
+        }
+
+        // TIER 1B: Instant local cache
+        if (translationCache[key]) {
+          const c = translationCache[key];
+          return {
+            ok: true,
+            original: cleanQuery,
+            translation: c.translation,
+            lemma: c.lemma || (grammar.suffixes.length ? grammar.stem : ""),
+            pos: c.pos || "",
+            note: c.note || "",
+            alts: c.alts || [],
+            grammar: grammar,
+            source: "cache",
+            sourceLabel: "Кэш"
+          };
+        }
+
+        // TIER 2: Primary Free Public CORS API (Google Translate)
+        try {
+          const gRes = await fetchGoogleTranslate(cleanQuery);
+          saveToTranslationCache(key, {
+            translation: gRes.translation,
+            alts: gRes.alts,
+            pos: gRes.pos
+          });
+          return {
+            ok: true,
+            original: cleanQuery,
+            translation: gRes.translation,
+            lemma: grammar.suffixes.length ? grammar.stem : "",
+            pos: gRes.pos,
+            note: "",
+            alts: gRes.alts,
+            grammar: grammar,
+            source: "online",
+            sourceLabel: "Онлайн-перевод"
+          };
+        } catch (errPrimary) {
+          // Silently continue to Tier 3
+        }
+
+        // TIER 3: Automatic Fallback Free Public CORS API (MyMemory)
+        try {
+          const mRes = await fetchMyMemoryTranslate(cleanQuery);
+          saveToTranslationCache(key, {
+            translation: mRes.translation,
+            alts: [],
+            pos: ""
+          });
+          return {
+            ok: true,
+            original: cleanQuery,
+            translation: mRes.translation,
+            lemma: grammar.suffixes.length ? grammar.stem : "",
+            pos: "",
+            note: "",
+            alts: [],
+            grammar: grammar,
+            source: "online",
+            sourceLabel: "Онлайн-перевод"
+          };
+        } catch (errFallback) {
+          // Silently continue to Tier 4 Offline Graceful Fallback
+        }
+
+        // TIER 4: Offline Stem Match against Built-in Dictionary
+        if (grammar.dictStemMatch) {
+          return {
+            ok: true,
+            offlineStem: true,
+            original: cleanQuery,
+            translation: grammar.dictStemMatch.tr + " (по основе «" + grammar.stem + "»)",
+            lemma: grammar.dictStemMatch.lemma || grammar.stem,
+            pos: grammar.dictStemMatch.pos || "",
+            note: "Онлайн-перевод сейчас недоступен, но приложение распознало основу слова в локальном словаре.",
+            alts: grammar.dictStemMatch.alts || [],
+            grammar: grammar,
+            source: "offline",
+            sourceLabel: "Офлайн-разбор"
+          };
+        }
+
+        // TIER 5: Clean Graceful Offline Fallback (No ugly technical errors)
+        return {
+          ok: false,
+          original: cleanQuery,
+          grammar: grammar,
+          source: "offline",
+          sourceLabel: "Нет сети"
+        };
+      }
+
+      /* ========================================================================
+         6. APPLICATION STATE
+         ======================================================================== */
+      const VOCAB_STORAGE_KEY = "kyrgyz_okuu_vocab_v1";
+
+      const state = {
+        view: "read",
+        currentSampleId: "taanyshuu",
+        currentTitle: SAMPLE_TEXTS.taanyshuu.title,
+        currentLevel: SAMPLE_TEXTS.taanyshuu.level,
+        currentText: SAMPLE_TEXTS.taanyshuu.text,
+
+        // Phrase selection mode
+        phraseMode: false,
+        phraseStart: null,  // { pIdx, wIdx }
+        phraseEnd: null,    // { pIdx, wIdx }
+        selectedPhraseText: "",
+        selectedSentenceText: "",
+
+        // Active translation & race condition protection
+        requestCounter: 0,
+        lastResult: null,
+
+        // Parsed paragraphs for sentence lookup
+        parsedParagraphs: [],
+
+        // Saved vocabulary
+        vocab: safeGetJSON(VOCAB_STORAGE_KEY, []),
+
+        // Quiz state
+        quizActive: false,
+        quizDeck: [],
+        quizIndex: 0,
+        quizFlipped: false,
+        quizMastered: 0,
+        quizRepeatCount: 0
+      };
+
+      /* ========================================================================
+         7. DOM REFERENCES
+         ======================================================================== */
+      const els = {
+        navBtns: document.querySelectorAll(".nav-btn"),
+        viewRead: document.getElementById("viewRead"),
+        viewEditor: document.getElementById("viewEditor"),
+        viewVocab: document.getElementById("viewVocab"),
+        vocabCountBadge: document.getElementById("vocabCountBadge"),
+
+        currentTextTitle: document.getElementById("currentTextTitle"),
+        currentTextLevel: document.getElementById("currentTextLevel"),
+        phraseModeBtn: document.getElementById("phraseModeBtn"),
+        phraseModeLabel: document.getElementById("phraseModeLabel"),
+        phraseBar: document.getElementById("phraseBar"),
+        phraseBarText: document.getElementById("phraseBarText"),
+        phraseBarActions: document.getElementById("phraseBarActions"),
+        translatePhraseBtn: document.getElementById("translatePhraseBtn"),
+        resetPhraseBtn: document.getElementById("resetPhraseBtn"),
+        goEditorBtn: document.getElementById("goEditorBtn"),
+
+        readerContent: document.getElementById("readerContent"),
+        sampleChips: document.querySelectorAll(".sample-chip"),
+
+        translationPanel: document.getElementById("translationPanel"),
+        translationBody: document.getElementById("translationBody"),
+        closeSheetBtn: document.getElementById("closeSheetBtn"),
+        sheetBackdrop: document.getElementById("sheetBackdrop"),
+        floatingTranslateBtn: document.getElementById("floatingTranslateBtn"),
+
+        customTextInput: document.getElementById("customTextInput"),
+        editorStats: document.getElementById("editorStats"),
+        clearEditorBtn: document.getElementById("clearEditorBtn"),
+        startReadingBtn: document.getElementById("startReadingBtn"),
+        presetCards: document.querySelectorAll(".preset-card"),
+
+        vocabSubtitle: document.getElementById("vocabSubtitle"),
+        vocabListContainer: document.getElementById("vocabListContainer"),
+        toggleQuizBtn: document.getElementById("toggleQuizBtn"),
+        toggleQuizLabel: document.getElementById("toggleQuizLabel"),
+        askClearVocabBtn: document.getElementById("askClearVocabBtn"),
+        clearVocabConfirm: document.getElementById("clearVocabConfirm"),
+        confirmClearVocabBtn: document.getElementById("confirmClearVocabBtn"),
+        cancelClearVocabBtn: document.getElementById("cancelClearVocabBtn"),
+        quizStage: document.getElementById("quizStage"),
+        toastContainer: document.getElementById("toastContainer")
+      };
+
+      /* ========================================================================
+         8. UTILITIES (HTML Escaping & Toasts)
+         ======================================================================== */
+      function escapeHTML(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.25s ease";
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 260);
+        }, 2300);
+      }
+
+      function isMobileViewport() {
+        return window.innerWidth < 960;
+      }
+
+      /* ========================================================================
+         9. MOBILE BOTTOM SHEET CONTROL
+         ======================================================================== */
+      function openMobileSheet() {
+        if (!isMobileViewport()) return;
+        els.translationPanel.classList.add("sheet-open");
+        els.sheetBackdrop.classList.add("visible");
+      }
+
+      function closeMobileSheet() {
+        els.translationPanel.classList.remove("sheet-open");
+        els.sheetBackdrop.classList.remove("visible");
+      }
+
+      /* ========================================================================
+         10. VIEW NAVIGATION
+         ======================================================================== */
+      function switchView(viewName) {
+        state.view = viewName;
+        hideFloatingButton();
+        closeMobileSheet();
+
+        els.viewRead.classList.toggle("active", viewName === "read");
+        els.viewEditor.classList.toggle("active", viewName === "editor");
+        els.viewVocab.classList.toggle("active", viewName === "vocab");
+
+        els.navBtns.forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+        });
+
+        if (viewName === "editor") {
+          els.customTextInput.value = state.currentText;
+          updateEditorStats();
+        } else if (viewName === "vocab") {
+          els.clearVocabConfirm.classList.remove("visible");
+          renderVocabView();
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ========================================================================
+         11. TEXT PARSING & INTERACTIVE READER RENDERING
+             Preserves paragraphs, sentences, Kyrgyz letters (ө, ү, ң), and
+             hyphenated words (Ысык-Көл, Ата-энени) as unified clickable tokens.
+         ======================================================================== */
+      const WORD_REGEX = /([А-Яа-яЁёӨөҮүҢңA-Za-z0-9]+(?:-[А-Яа-яЁёӨөҮүҢңA-Za-z0-9]+)*)/g;
+
+      function splitIntoSentences(paragraph) {
+        const matches = paragraph.match(/[^.!?]+[.!?]*["»)]*/g);
+        return matches ? matches.map(function (s) { return s.trim(); }).filter(Boolean) : [paragraph];
+      }
+
+      function isWordInVocab(text) {
+        const key = normalizeKey(text);
+        return state.vocab.some(function (item) {
+          return normalizeKey(item.ky) === key;
+        });
+      }
+
+      function renderReader() {
+        els.currentTextTitle.textContent = state.currentTitle;
+        els.currentTextLevel.textContent = state.currentLevel;
+
+        els.sampleChips.forEach(function (chip) {
+          chip.classList.toggle("active", chip.getAttribute("data-sample") === state.currentSampleId);
+        });
+
+        clearPhraseSelection(false);
+        els.readerContent.innerHTML = "";
+        state.parsedParagraphs = [];
+
+        const rawParagraphs = state.currentText
+          .split(/\n+/)
+          .map(function (p) { return p.trim(); })
+          .filter(Boolean);
+
+        if (rawParagraphs.length === 0) {
+          els.readerContent.innerHTML =
+            '<p style="color:var(--text-muted);text-align:center;padding:24px 0;">Текст пуст. Нажмите «Вставить свой текст», чтобы добавить материал для чтения.</p>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+
+        rawParagraphs.forEach(function (paraText, pIdx) {
+          const pEl = document.createElement("p");
+          pEl.className = "reading-paragraph";
+          pEl.setAttribute("data-p", String(pIdx));
+
+          const sentences = splitIntoSentences(paraText);
+          const paraWords = [];
+          let wIdx = 0;
+
+          sentences.forEach(function (sentText, sIdx) {
+            const parts = sentText.split(WORD_REGEX);
+            parts.forEach(function (part) {
+              if (!part) return;
+              if (WORD_REGEX.test(part)) {
+                WORD_REGEX.lastIndex = 0;
+                const span = document.createElement("span");
+                span.className = "word-token";
+                if (isWordInVocab(part)) {
+                  span.classList.add("in-vocab");
+                }
+                span.textContent = part;
+                span.setAttribute("data-p", String(pIdx));
+                span.setAttribute("data-w", String(wIdx));
+                span.setAttribute("data-s", String(sIdx));
+                span.setAttribute("role", "button");
+                span.setAttribute("tabindex", "0");
+                pEl.appendChild(span);
+
+                paraWords.push({
+                  word: part,
+                  sIdx: sIdx,
+                  el: span
+                });
+                wIdx++;
+              } else {
+                pEl.appendChild(document.createTextNode(part));
+              }
+            });
+
+            if (sIdx < sentences.length - 1) {
+              pEl.appendChild(document.createTextNode(" "));
+            }
+          });
+
+          state.parsedParagraphs.push({
+            text: paraText,
+            sentences: sentences,
+            words: paraWords
+          });
+
+          frag.appendChild(pEl);
+        });
+
+        els.readerContent.appendChild(frag);
+      }
+
+      function refreshVocabUnderlines() {
+        const tokens = els.readerContent.querySelectorAll(".word-token");
+        tokens.forEach(function (tok) {
+          tok.classList.toggle("in-vocab", isWordInVocab(tok.textContent));
+        });
+      }
+
+      /* ========================================================================
+         12. WORD CLICK & PHRASE SELECTION HANDLERS
+         ======================================================================== */
+      function clearActiveWordHighlight() {
+        const active = els.readerContent.querySelectorAll(".active-word");
+        active.forEach(function (el) { el.classList.remove("active-word"); });
+      }
+
+      function clearPhraseSelection(updateBar) {
+        state.phraseStart = null;
+        state.phraseEnd = null;
+        state.selectedPhraseText = "";
+
+        const marked = els.readerContent.querySelectorAll(".phrase-start, .phrase-selected");
+        marked.forEach(function (el) {
+          el.classList.remove("phrase-start", "phrase-selected");
+        });
+
+        if (updateBar !== false) {
+          els.phraseBarText.innerHTML =
+            "<strong>Режим фразы включен:</strong> нажмите на первое слово фразы, затем на последнее в том же абзаце.";
+          els.phraseBarActions.style.display = "none";
+        }
+      }
+
+      function togglePhraseMode() {
+        state.phraseMode = !state.phraseMode;
+        els.phraseModeBtn.classList.toggle("active", state.phraseMode);
+        els.phraseModeBtn.setAttribute("aria-pressed", String(state.phraseMode));
+        els.phraseModeLabel.textContent = state.phraseMode ? "Режим фразы: Вкл" : "Режим фразы";
+        els.phraseBar.classList.toggle("visible", state.phraseMode);
+
+        clearActiveWordHighlight();
+        clearPhraseSelection(true);
+        hideFloatingButton();
+      }
+
+      function handleTokenInteraction(tokenEl) {
+        const pIdx = parseInt(tokenEl.getAttribute("data-p"), 10);
+        const wIdx = parseInt(tokenEl.getAttribute("data-w"), 10);
+        const sIdx = parseInt(tokenEl.getAttribute("data-s"), 10);
+        const para = state.parsedParagraphs[pIdx];
+        if (!para) return;
+
+        const sentenceText = para.sentences[sIdx] || para.text;
+        state.selectedSentenceText = sentenceText;
+
+        // PHRASE MODE LOGIC (2-tap range selection ideal for mobile phones)
+        if (state.phraseMode) {
+          clearActiveWordHighlight();
+
+          // If no start yet, or finished previous span, or tapped different paragraph -> set new start
+          if (!state.phraseStart || state.phraseEnd || state.phraseStart.pIdx !== pIdx) {
+            clearPhraseSelection(false);
+            state.phraseStart = { pIdx: pIdx, wIdx: wIdx };
+            tokenEl.classList.add("phrase-start");
+            els.phraseBarText.innerHTML =
+              "Начало фразы: <strong>«" + escapeHTML(tokenEl.textContent) + "»</strong>. Теперь нажмите на последнее слово фразы в этом абзаце.";
+            els.phraseBarActions.style.display = "none";
+            return;
+          }
+
+          // Second tap in the same paragraph -> select entire span
+          const startIdx = Math.min(state.phraseStart.wIdx, wIdx);
+          const endIdx = Math.max(state.phraseStart.wIdx, wIdx);
+          state.phraseStart = { pIdx: pIdx, wIdx: startIdx };
+          state.phraseEnd = { pIdx: pIdx, wIdx: endIdx };
+
+          const wordsSlice = [];
+          for (let i = startIdx; i <= endIdx; i++) {
+            const wObj = para.words[i];
+            if (wObj) {
+              wObj.el.classList.remove("phrase-start");
+              wObj.el.classList.add("phrase-selected");
+              wordsSlice.push(wObj.word);
+            }
+          }
+
+          state.selectedPhraseText = wordsSlice.join(" ");
+          els.phraseBarText.innerHTML =
+            "Выбрана фраза: <strong>«" + escapeHTML(state.selectedPhraseText) + "»</strong>";
+          els.phraseBarActions.style.display = "flex";
+
+          // Immediately translate selected phrase for smooth flow
+          performTranslation(state.selectedPhraseText, sentenceText);
+          return;
+        }
+
+        // SINGLE WORD MODE
+        clearActiveWordHighlight();
+        tokenEl.classList.add("active-word");
+        performTranslation(tokenEl.textContent, sentenceText);
+      }
+
+      /* ========================================================================
+         13. DESKTOP HIGHLIGHT SELECTION ("Перевести выделенное")
+         ======================================================================== */
+      function hideFloatingButton() {
+        els.floatingTranslateBtn.classList.remove("visible");
+      }
+
+      function handleDesktopTextSelection() {
+        if (state.phraseMode || state.view !== "read") {
+          hideFloatingButton();
+          return;
+        }
+
+        const sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || sel.isCollapsed) {
+          hideFloatingButton();
+          return;
+        }
+
+        const selectedText = sel.toString().replace(/\s+/g, " ").trim();
+        if (!selectedText || selectedText.length < 2) {
+          hideFloatingButton();
+          return;
+        }
+
+        // Only trigger if selection contains multiple words (single word uses click)
+        if (!selectedText.includes(" ")) {
+          hideFloatingButton();
+          return;
+        }
+
+        // Ensure selection is inside readerContent
+        const anchorNode = sel.anchorNode;
+        if (!anchorNode || !els.readerContent.contains(anchorNode)) {
+          hideFloatingButton();
+          return;
+        }
+
+        try {
+          const range = sel.getRangeAt(0);
+          const rect = range.getBoundingClientRect();
+          if (!rect || (rect.width === 0 && rect.height === 0)) {
+            hideFloatingButton();
+            return;
+          }
+
+          const btnWidth = 195;
+          let left = rect.left + rect.width / 2 - btnWidth / 2;
+          left = Math.max(12, Math.min(left, window.innerWidth - btnWidth - 12));
+          let top = rect.top - 48;
+          if (top < 70) top = rect.bottom + 10;
+
+          els.floatingTranslateBtn.style.left = left + "px";
+          els.floatingTranslateBtn.style.top = top + "px";
+          els.floatingTranslateBtn.setAttribute("data-text", selectedText);
+          els.floatingTranslateBtn.classList.add("visible");
+        } catch (err) {
+          hideFloatingButton();
+        }
+      }
+
+      /* ========================================================================
+         14. TRANSLATION EXECUTION & PANEL RENDERING
+         ======================================================================== */
+      async function performTranslation(textToTranslate, contextSentence) {
+        const reqId = ++state.requestCounter;
+        openMobileSheet();
+
+        els.translationBody.innerHTML =
+          '<div class="loading-state">' +
+          '<div class="spinner"></div>' +
+          '<div>Переводим <strong>«' + escapeHTML(textToTranslate) + '»</strong>...</div>' +
+          '</div>';
+
+        const result = await translateText(textToTranslate);
+
+        // Ignore stale response if user tapped another word meanwhile
+        if (reqId !== state.requestCounter) return;
+
+        state.lastResult = result;
+        renderTranslationResult(result, contextSentence || "");
+      }
+
+      function renderTranslationResult(res, contextSentence) {
+        const badgeClassMap = {
+          dict: "badge-dict",
+          online: "badge-online",
+          cache: "badge-cache",
+          offline: "badge-offline"
+        };
+        const badgeClass = badgeClassMap[res.source] || "badge-online";
+
+        let html = "";
+
+        // Top row: Original Kyrgyz word/phrase + Source badge
+        html += '<div class="tr-top-row">';
+        html += '<div class="tr-source-word">' + escapeHTML(res.original) + '</div>';
+        html += '<span class="source-badge ' + badgeClass + '">' + escapeHTML(res.sourceLabel) + '</span>';
+        html += '</div>';
+
+        if (res.ok) {
+          // Main Russian Translation
+          html += '<div class="tr-main-translation">' + escapeHTML(res.translation) + '</div>';
+
+          // Meta Pills (Lemma & Part of Speech)
+          if (res.lemma || res.pos) {
+            html += '<div class="tr-meta-row">';
+            if (res.lemma && normalizeKey(res.lemma) !== normalizeKey(res.original)) {
+              html += '<span class="meta-pill">Основа: <strong>' + escapeHTML(res.lemma) + '</strong></span>';
+            }
+            if (res.pos) {
+              html += '<span class="meta-pill">' + escapeHTML(res.pos) + '</span>';
+            }
+            html += '</div>';
+          }
+
+          // Alternative translations
+          if (res.alts && res.alts.length > 0) {
+            html += '<div class="alts-box">';
+            html += '<div class="section-micro-title">Другие значения</div>';
+            html += '<div class="alt-chips">';
+            res.alts.forEach(function (alt) {
+              html += '<span class="alt-chip">' + escapeHTML(alt) + '</span>';
+            });
+            html += '</div></div>';
+          }
+        } else {
+          // Graceful Offline Notice
+          html +=
+            '<div class="offline-notice">' +
+            'Сейчас нет доступа к онлайн-переводчику. Проверьте подключение к интернету или откройте слово во внешнем словаре.' +
+            '</div>';
+        }
+
+        // Grammatical Hint / Suffix Breakdown
+        const hasNote = Boolean(res.note);
+        const hasSuffixes = res.grammar && res.grammar.suffixes && res.grammar.suffixes.length > 0;
+        if (hasNote || hasSuffixes) {
+          html += '<div class="grammar-box">';
+          html += '<div class="grammar-box-title">Грамматическая подсказка</div>';
+          if (hasNote) {
+            html += '<div>' + escapeHTML(res.note) + '</div>';
+          }
+          if (hasSuffixes) {
+            if (hasNote) html += '<div style="margin-top:6px;">';
+            html += 'Основа: <strong>' + escapeHTML(res.grammar.stem) + '</strong>';
+            html += '<ul class="suffix-list">';
+            res.grammar.suffixes.forEach(function (s) {
+              html += '<li><strong>' + escapeHTML(s.suffix) + '</strong> — ' + escapeHTML(s.meaning) + '</li>';
+            });
+            html += '</ul>';
+            if (hasNote) html += '</div>';
+          }
+          html += '</div>';
+        }
+
+        // Action Buttons
+        html += '<div class="tr-actions">';
+        if (res.ok) {
+          const alreadySaved = isWordInVocab(res.original);
+          html += '<div class="tr-action-row">';
+          html +=
+            '<button type="button" class="btn ' +
+            (alreadySaved ? 'btn-soft' : 'btn-primary') +
+            '" id="saveToVocabBtn">' +
+            (alreadySaved ? '✓ Уже в словаре' : '+ В словарь') +
+            '</button>';
+          html += '</div>';
+        } else {
+          const gUrl =
+            "https://translate.google.com/?sl=ky&tl=ru&text=" +
+            encodeURIComponent(res.original);
+          html += '<div class="tr-action-row">';
+          html += '<button type="button" class="btn btn-primary" id="retryTranslateBtn">Повторить попытку</button>';
+          html +=
+            '<a class="btn btn-outline" href="' +
+            gUrl +
+            '" target="_blank" rel="noopener noreferrer">Открыть в Google Переводчике</a>';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        // Expandable "Перевести всё предложение" Section
+        if (contextSentence && normalizeKey(contextSentence) !== normalizeKey(res.original)) {
+          html += '<div class="sentence-box">';
+          html +=
+            '<button type="button" class="btn btn-outline btn-sm" id="translateSentenceBtn" style="width:100%;">' +
+            'Перевести всё предложение' +
+            '</button>';
+          html += '<div id="sentenceResultArea"></div>';
+          html += '</div>';
+        }
+
+        els.translationBody.innerHTML = html;
+
+        // Bind dynamic buttons
+        const saveBtn = document.getElementById("saveToVocabBtn");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", function () {
+            toggleVocabItem({
+              ky: res.original,
+              ru: res.translation,
+              note: res.pos || (res.lemma && normalizeKey(res.lemma) !== normalizeKey(res.original) ? "основа: " + res.lemma : "")
+            });
+            const savedNow = isWordInVocab(res.original);
+            saveBtn.textContent = savedNow ? "✓ Уже в словаре" : "+ В словарь";
+            saveBtn.className = "btn " + (savedNow ? "btn-soft" : "btn-primary");
+          });
+        }
+
+        const retryBtn = document.getElementById("retryTranslateBtn");
+        if (retryBtn) {
+          retryBtn.addEventListener("click", function () {
+            performTranslation(res.original, contextSentence);
+          });
+        }
+
+        const sentBtn = document.getElementById("translateSentenceBtn");
+        if (sentBtn) {
+          sentBtn.addEventListener("click", async function () {
+            const area = document.getElementById("sentenceResultArea");
+            if (!area) return;
+            sentBtn.disabled = true;
+            sentBtn.textContent = "Переводим предложение...";
+
+            const sentRes = await translateText(contextSentence, { skipDict: true });
+            if (sentRes.ok) {
+              area.innerHTML =
+                '<div class="sentence-result">' +
+                '<div class="sentence-orig">' + escapeHTML(contextSentence) + '</div>' +
+                '<div class="sentence-ru">' + escapeHTML(sentRes.translation) + '</div>' +
+                '</div>';
+              sentBtn.style.display = "none";
+            } else {
+              const gSentUrl =
+                "https://translate.google.com/?sl=ky&tl=ru&text=" +
+                encodeURIComponent(contextSentence);
+              area.innerHTML =
+                '<div class="sentence-result">' +
+                '<div style="color:var(--accent);margin-bottom:8px;">Не удалось загрузить онлайн-перевод предложения.</div>' +
+                '<a class="btn btn-outline btn-sm" href="' + gSentUrl + '" target="_blank" rel="noopener noreferrer">Открыть предложение в Google Переводчике</a>' +
+                '</div>';
+              sentBtn.disabled = false;
+              sentBtn.textContent = "Повторить перевод предложения";
+            }
+          });
+        }
+      }
+
+      /* ========================================================================
+         15. VOCABULARY MANAGEMENT & FLASHCARD QUIZ
+         ======================================================================== */
+      function updateVocabBadge() {
+        els.vocabCountBadge.textContent = String(state.vocab.length);
+      }
+
+      function toggleVocabItem(entry) {
+        const key = normalizeKey(entry.ky);
+        const existingIdx = state.vocab.findIndex(function (item) {
+          return normalizeKey(item.ky) === key;
+        });
+
+        if (existingIdx >= 0) {
+          state.vocab.splice(existingIdx, 1);
+          showToast("Слово удалено из словаря");
+        } else {
+          state.vocab.unshift({
+            id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            ky: entry.ky,
+            ru: entry.ru,
+            note: entry.note || ""
+          });
+          showToast("Добавлено в «Мой словарь»");
+        }
+
+        safeSetJSON(VOCAB_STORAGE_KEY, state.vocab);
+        updateVocabBadge();
+        refreshVocabUnderlines();
+      }
+
+      function removeVocabById(id) {
+        state.vocab = state.vocab.filter(function (item) { return item.id !== id; });
+        safeSetJSON(VOCAB_STORAGE_KEY, state.vocab);
+        updateVocabBadge();
+        refreshVocabUnderlines();
+        renderVocabView();
+      }
+
+      function renderVocabView() {
+        const hasItems = state.vocab.length > 0;
+        els.askClearVocabBtn.style.display = hasItems ? "inline-flex" : "none";
+        els.toggleQuizBtn.style.display = hasItems ? "inline-flex" : "none";
+
+        if (!hasItems) {
+          state.quizActive = false;
+          els.quizStage.classList.remove("active");
+          els.vocabListContainer.style.display = "block";
+          els.vocabSubtitle.textContent = "В вашем словаре пока нет сохраненных слов.";
+          els.vocabListContainer.innerHTML =
+            '<div class="card empty-state" style="padding:40px 20px;">' +
+            '<div class="empty-icon">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+            '</div>' +
+            '<h3>Словарь пока пуст</h3>' +
+            '<p style="margin-bottom:18px;">Перейдите в раздел «Чтение», нажмите на любое слово и добавьте его кнопкой «+ В словарь».</p>' +
+            '<button type="button" class="btn btn-primary" id="emptyGoReadBtn">Перейти к чтению</button>' +
+            '</div>';
+
+          const goRead = document.getElementById("emptyGoReadBtn");
+          if (goRead) {
+            goRead.addEventListener("click", function () { switchView("read"); });
+          }
+          return;
+        }
+
+        els.vocabSubtitle.textContent = "Сохранено слов и фраз: " + state.vocab.length;
+        els.toggleQuizLabel.textContent = state.quizActive ? "Вернуться к списку" : "Режим проверки (Карточки)";
+
+        if (state.quizActive) {
+          els.vocabListContainer.style.display = "none";
+          els.quizStage.classList.add("active");
+          renderQuizCard();
+          return;
+        }
+
+        els.quizStage.classList.remove("active");
+        els.vocabListContainer.style.display = "block";
+
+        let html = '<div class="vocab-list">';
+        state.vocab.forEach(function (item) {
+          html += '<div class="vocab-item">';
+          html += '<div>';
+          html += '<div class="vocab-ky">' + escapeHTML(item.ky) + '</div>';
+          html += '<div class="vocab-ru">' + escapeHTML(item.ru) + '</div>';
+          if (item.note) {
+            html += '<div class="vocab-note">' + escapeHTML(item.note) + '</div>';
+          }
+          html += '</div>';
+          html +=
+            '<button type="button" class="delete-item-btn" data-del-id="' +
+            escapeHTML(item.id) +
+            '" title="Удалить" aria-label="Удалить слово">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>' +
+            '</button>';
+          html += '</div>';
+        });
+        html += '</div>';
+
+        els.vocabListContainer.innerHTML = html;
+
+        els.vocabListContainer.querySelectorAll("[data-del-id]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            removeVocabById(btn.getAttribute("data-del-id"));
+          });
+        });
+      }
+
+      function startFlashcardQuiz() {
+        // Shuffle copy of vocabulary
+        const deck = state.vocab.slice();
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = deck[i];
+          deck[i] = deck[j];
+          deck[j] = tmp;
+        }
+        state.quizDeck = deck;
+        state.quizIndex = 0;
+        state.quizFlipped = false;
+        state.quizMastered = 0;
+        state.quizRepeatCount = 0;
+        state.quizActive = true;
+        renderVocabView();
+      }
+
+      function renderQuizCard() {
+        const total = state.vocab.length;
+        const pct = total > 0 ? Math.min(100, Math.round((state.quizMastered / total) * 100)) : 0;
+
+        // Completed deck
+        if (state.quizIndex >= state.quizDeck.length) {
+          els.quizStage.innerHTML =
+            '<div class="card quiz-done-card">' +
+            '<div class="empty-icon" style="width:60px;height:60px;border-radius:50%;">' +
+            '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+            '</div>' +
+            '<h3>Отличная работа!</h3>' +
+            '<p>Вы прошли все карточки (' + total + '). Повторений понадобилось: ' + state.quizRepeatCount + '.</p>' +
+            '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-primary" id="restartQuizBtn">Пройти заново</button>' +
+            '<button type="button" class="btn btn-outline" id="exitQuizBtn">К списку слов</button>' +
+            '</div>' +
+            '</div>';
+
+          document.getElementById("restartQuizBtn").addEventListener("click", startFlashcardQuiz);
+          document.getElementById("exitQuizBtn").addEventListener("click", function () {
+            state.quizActive = false;
+            renderVocabView();
+          });
+          return;
+        }
+
+        const card = state.quizDeck[state.quizIndex];
+
+        els.quizStage.innerHTML =
+          '<div class="quiz-progress-row">' +
+          '<span>Изучено: ' + state.quizMastered + ' из ' + total + '</span>' +
+          '<span>Осталось в колоде: ' + (state.quizDeck.length - state.quizIndex) + '</span>' +
+          '</div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+          '<div class="flashcard-scene">' +
+          '<div class="flashcard' + (state.quizFlipped ? ' flipped' : '') + '" id="activeFlashcard" role="button" tabindex="0">' +
+          '<div class="flashcard-face flashcard-front">' +
+          '<div class="fc-label">Кыргызский</div>' +
+          '<div class="fc-word">' + escapeHTML(card.ky) + '</div>' +
+          '<div class="fc-tap-hint">Нажмите на карточку, чтобы увидеть перевод</div>' +
+          '</div>' +
+          '<div class="flashcard-face flashcard-back">' +
+          '<div class="fc-label">Перевод</div>' +
+          '<div class="fc-word">' + escapeHTML(card.ru) + '</div>' +
+          (card.note ? '<div class="fc-sub">' + escapeHTML(card.note) + '</div>' : '') +
+          '<div class="fc-tap-hint">Оцените, как хорошо вы помните это слово</div>' +
+          '</div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="quiz-controls">' +
+          '<button type="button" class="btn btn-outline" id="quizRepeatBtn">↻ Повторить</button>' +
+          '<button type="button" class="btn btn-primary" id="quizKnowBtn">✓ Помню</button>' +
+          '</div>';
+
+        const fc = document.getElementById("activeFlashcard");
+        fc.addEventListener("click", function () {
+          state.quizFlipped = !state.quizFlipped;
+          fc.classList.toggle("flipped", state.quizFlipped);
+        });
+
+        document.getElementById("quizRepeatBtn").addEventListener("click", function () {
+          state.quizRepeatCount++;
+          state.quizDeck.push(card);
+          state.quizIndex++;
+          state.quizFlipped = false;
+          renderQuizCard();
+        });
+
+        document.getElementById("quizKnowBtn").addEventListener("click", function () {
+          state.quizMastered++;
+          state.quizIndex++;
+          state.quizFlipped = false;
+          renderQuizCard();
+        });
+      }
+
+      /* ========================================================================
+         16. EDITOR HELPERS
+         ======================================================================== */
+      function updateEditorStats() {
+        const text = els.customTextInput.value.trim();
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        els.editorStats.textContent = "Слов: " + words;
+      }
+
+      function loadSample(sampleId, goToRead) {
+        const sample = SAMPLE_TEXTS[sampleId];
+        if (!sample) return;
+        state.currentSampleId = sample.id;
+        state.currentTitle = sample.title;
+        state.currentLevel = sample.level;
+        state.currentText = sample.text;
+
+        if (goToRead) {
+          renderReader();
+          switchView("read");
+        } else {
+          els.customTextInput.value = sample.text;
+          updateEditorStats();
+        }
+      }
+
+      /* ========================================================================
+         17. EVENT LISTENERS & INITIALIZATION
+         ======================================================================== */
+      function initEventListeners() {
+        // Navigation tabs
+        els.navBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            switchView(btn.getAttribute("data-view"));
+          });
+        });
+
+        // Reader toolbar
+        els.goEditorBtn.addEventListener("click", function () {
+          switchView("editor");
+        });
+
+        els.phraseModeBtn.addEventListener("click", togglePhraseMode);
+
+        els.translatePhraseBtn.addEventListener("click", function () {
+          if (state.selectedPhraseText) {
+            performTranslation(state.selectedPhraseText, state.selectedSentenceText);
+          }
+        });
+
+        els.resetPhraseBtn.addEventListener("click", function () {
+          clearPhraseSelection(true);
+        });
+
+        // Quick sample switcher
+        els.sampleChips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            loadSample(chip.getAttribute("data-sample"), true);
+            showToast("Открыт текст «" + state.currentTitle + "»");
+          });
+        });
+
+        // Click / keyboard delegation for word tokens
+        els.readerContent.addEventListener("click", function (e) {
+          const token = e.target.closest(".word-token");
+          if (token) {
+            // If user just dragged to select text on desktop, don't override with single-word click
+            const sel = window.getSelection ? window.getSelection() : null;
+            if (!state.phraseMode && sel && !sel.isCollapsed && sel.toString().trim().includes(" ")) {
+              return;
+            }
+            hideFloatingButton();
+            handleTokenInteraction(token);
+          }
+        });
+
+        els.readerContent.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            const token = e.target.closest(".word-token");
+            if (token) {
+              e.preventDefault();
+              handleTokenInteraction(token);
+            }
+          }
+        });
+
+        // Desktop text highlight selection
+        document.addEventListener("mouseup", function () {
+          setTimeout(handleDesktopTextSelection, 20);
+        });
+
+        els.floatingTranslateBtn.addEventListener("click", function () {
+          const text = els.floatingTranslateBtn.getAttribute("data-text");
+          hideFloatingButton();
+          if (window.getSelection) {
+            window.getSelection().removeAllRanges();
+          }
+          if (text) {
+            performTranslation(text, "");
+          }
+        });
+
+        // Mobile bottom sheet closing
+        els.closeSheetBtn.addEventListener("click", closeMobileSheet);
+        els.sheetBackdrop.addEventListener("click", closeMobileSheet);
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            closeMobileSheet();
+            hideFloatingButton();
+          }
+        });
+
+        // Editor interactions
+        els.presetCards.forEach(function (card) {
+          card.addEventListener("click", function () {
+            const id = card.getAttribute("data-preset");
+            loadSample(id, false);
+            showToast("Текст загружен в редактор");
+          });
+        });
+
+        els.customTextInput.addEventListener("input", updateEditorStats);
+
+        els.clearEditorBtn.addEventListener("click", function () {
+          els.customTextInput.value = "";
+          updateEditorStats();
+          els.customTextInput.focus();
+        });
+
+        els.startReadingBtn.addEventListener("click", function () {
+          const raw = els.customTextInput.value.trim();
+          if (!raw) {
+            showToast("Сначала вставьте текст на кыргызском или выберите пример");
+            els.customTextInput.focus();
+            return;
+          }
+
+          // Check if matches one of the presets
+          let matchedSample = null;
+          Object.keys(SAMPLE_TEXTS).forEach(function (key) {
+            if (SAMPLE_TEXTS[key].text.trim() === raw) {
+              matchedSample = SAMPLE_TEXTS[key];
+            }
+          });
+
+          if (matchedSample) {
+            state.currentSampleId = matchedSample.id;
+            state.currentTitle = matchedSample.title;
+            state.currentLevel = matchedSample.level;
+          } else {
+            state.currentSampleId = "";
+            state.currentTitle = "Ваш текст";
+            state.currentLevel = "Свободное чтение";
+          }
+
+          state.currentText = raw;
+          renderReader();
+          switchView("read");
+        });
+
+        // Vocabulary interactions
+        els.toggleQuizBtn.addEventListener("click", function () {
+          if (state.quizActive) {
+            state.quizActive = false;
+            renderVocabView();
+          } else {
+            startFlashcardQuiz();
+          }
+        });
+
+        els.askClearVocabBtn.addEventListener("click", function () {
+          els.clearVocabConfirm.classList.add("visible");
+        });
+
+        els.cancelClearVocabBtn.addEventListener("click", function () {
+          els.clearVocabConfirm.classList.remove("visible");
+        });
+
+        els.confirmClearVocabBtn.addEventListener("click", function () {
+          state.vocab = [];
+          state.quizActive = false;
+          safeSetJSON(VOCAB_STORAGE_KEY, state.vocab);
+          els.clearVocabConfirm.classList.remove("visible");
+          updateVocabBadge();
+          refreshVocabUnderlines();
+          renderVocabView();
+          showToast("Словарь очищен");
+        });
+      }
+
+      // Initialize app on load
+      window.addEventListener("DOMContentLoaded", function () {
+        updateVocabBadge();
+        renderReader();
+        initEventListeners();
+      });
+    })();
+  </script>
+</body>
+</html>
